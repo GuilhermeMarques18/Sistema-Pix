@@ -73,9 +73,6 @@ export function RegisterKeyPage() {
     if (suggestion) setValue('value', type === 'phone' ? formatPhoneInput(suggestion) : suggestion, { shouldValidate: true });
   }, [user, type, isRandom, setValue]);
 
-  if (!isKnownType) return <p role="alert" className="p-4 text-text-negative">Tipo de chave inválido.</p>;
-  if (incompatibleDocument) return <p role="alert" className="p-4 text-text-negative">Este documento não corresponde ao tipo da sua conta. <button className="underline" onClick={() => navigate('/keys/new')}>Escolher outra chave</button></p>;
-
   const value = watch('value');
 
   // Debounce da validação — dispara 600ms após o usuário parar de digitar
@@ -84,6 +81,9 @@ export function RegisterKeyPage() {
     const timer = setTimeout(() => { void validateKey(type, value); }, 600);
     return () => clearTimeout(timer);
   }, [value, type, isDocument, isRandom, validateKey]);
+
+  if (!isKnownType) return <p role="alert" className="p-4 text-text-negative">Tipo de chave inválido.</p>;
+  if (incompatibleDocument) return <p role="alert" className="p-4 text-text-negative">Este documento não corresponde ao tipo da sua conta. <button className="underline" onClick={() => navigate('/keys/new')}>Escolher outra chave</button></p>;
 
   const validationMessage = {
     idle: null,

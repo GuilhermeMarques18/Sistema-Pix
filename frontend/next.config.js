@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const apiProxyTarget = (process.env.API_PROXY_TARGET || 'http://localhost:3000').replace(/\/+$/, '');
+const apiProxyTarget = (process.env.API_PROXY_TARGET || 'http://localhost:18080').replace(/\/+$/, '');
 
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',

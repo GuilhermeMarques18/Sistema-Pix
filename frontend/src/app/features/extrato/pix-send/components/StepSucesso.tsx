@@ -15,9 +15,10 @@ export function StepSucesso({ receipt, onVoltar, onFazerNovoPix, isLoading, refr
   const fields = [
     ['ID da transação', receipt.idTransacao],
     ['Data e hora', new Date(receipt.dataHora).toLocaleString('pt-BR')],
-    ['Destinatário', receipt.nomeDestinatario],
-    ['CPF/CNPJ', receipt.documentoDestinatarioMascarado],
-    ['Chave Pix', receipt.chavePix],
+    ['Quem enviou', receipt.nomeRemetente?.trim() || 'Não informado'],
+    ['Quem recebeu', receipt.nomeDestinatario?.trim() || 'Não informado'],
+    ['CPF/CNPJ de quem recebeu', receipt.documentoDestinatarioMascarado],
+    ['Chave Pix usada', receipt.chavePix?.trim() || 'Chave não registrada'],
     ['ID da conta de destino', receipt.contaDestinoId],
     ['Descrição', receipt.descricao],
   ];

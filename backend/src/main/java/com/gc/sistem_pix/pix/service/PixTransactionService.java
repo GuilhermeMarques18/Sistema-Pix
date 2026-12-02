@@ -104,6 +104,7 @@ public class PixTransactionService {
                 .requestFingerprint(fingerprint)
                 .chavePix(canonicalKey)
                 .tipoChave(request.tipoChave())
+                .nomeRemetente(originAccount.getUser().getName())
                 .nomeDestinatario(recipient.nome())
                 .documentoDestinatarioMascarado(recipient.documentoMascarado())
                 .location(PixLocationData.from(request.location()))
@@ -223,6 +224,7 @@ public class PixTransactionService {
                 transaction.getDataHora(),
                 transaction.getChavePix(),
                 transaction.getTipoChave(),
+                transaction.getNomeRemetente(),
                 transaction.getNomeDestinatario(),
                 transaction.getDocumentoDestinatarioMascarado(),
                 transaction.getLocation() == null ? null : transaction.getLocation().toResponse());

@@ -66,7 +66,10 @@ public class PixTransaction {
     @Column(name = "tipo_chave", length = 20, updatable = false)
     private PixKeyType tipoChave;
 
-    @Column(name = "nome_destinatario", length = 150, updatable = false)
+    @Column(name = "nome_remetente", length = 255, updatable = false)
+    private String nomeRemetente;
+
+    @Column(name = "nome_destinatario", length = 255, updatable = false)
     private String nomeDestinatario;
 
     @Column(name = "documento_destinatario_mascarado", length = 30, updatable = false)

@@ -67,6 +67,7 @@ export interface PixTransactionResponse {
   dataHora: string;
   chavePix: string | null;
   tipoChave: PixKeyType | null;
+  nomeRemetente: string | null;
   nomeDestinatario: string | null;
   documentoDestinatarioMascarado: string | null;
   location?: PixLocation | null;
