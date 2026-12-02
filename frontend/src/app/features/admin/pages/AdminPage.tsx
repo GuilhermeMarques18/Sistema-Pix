@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle, LockKey, Users, ArrowsClockwise, ShieldStar, ArrowsLeftRight, ArrowLineUp, ArrowLineDown } from '@phosphor-icons/react';
+import { CheckCircle, LockKey, Users, ArrowsClockwise, ShieldStar, ArrowsLeftRight } from '@phosphor-icons/react';
 import { useAdminAccounts } from '../hooks/useAdminAccounts';
 import { useAdminUsers } from '../hooks/useAdminUsers';
 import { useAdminTransactions } from '../hooks/useAdminTransactions';
@@ -299,33 +299,35 @@ export function AdminPage() {
             )}
             <div className="flex flex-col gap-2">
               {transactions.map((tx) => {
-                const isCredit = !tx.contaOrigemId;
                 const date = new Date(tx.dataHora);
                 return (
                   <div key={tx.idTransacao} className="rounded-xl bg-bg-input px-4 py-3 flex items-center gap-3">
                     {/* Ícone */}
-                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-                      ${isCredit ? 'text-brand-element' : 'text-text-negative'}`}>
-                      {isCredit
-                        ? <ArrowLineDown size={20} weight="bold" />
-                        : <ArrowLineUp size={20} weight="bold" />}
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-brand-element">
+                      <ArrowsLeftRight size={20} weight="bold" />
                     </div>
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-text truncate">
-                        {tx.nomeDestinatario || tx.descricao || (isCredit ? 'Pix recebido' : 'Pix enviado')}
+                      <p className="break-words text-sm font-medium text-text">
+                        De: {tx.nomeRemetente?.trim() || 'Não informado'}
                       </p>
-                      <p className="text-xs text-text-secondary truncate">
-                        {tx.chavePix ?? tx.contaDestinoId.slice(0, 8) + '...'}
-                        {' · '}
+                      <p className="break-words text-sm text-text">
+                        Para: {tx.nomeDestinatario?.trim() || 'Não informado'}
+                      </p>
+                      <p className="break-all text-xs text-text-secondary">
+                        Chave Pix usada: {tx.chavePix?.trim() || 'Chave não registrada'}
+                      </p>
+                      {tx.descricao?.trim() && (
+                        <p className="break-words text-xs text-text-secondary">{tx.descricao}</p>
+                      )}
+                      <p className="text-xs text-text-secondary">
                         {date.toLocaleDateString('pt-BR')} {date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
 
                     {/* Valor */}
-                    <p className={`text-sm font-semibold shrink-0 ${isCredit ? 'text-brand-element' : 'text-text-negative'}`}>
-                      {isCredit ? '+ ' : '- '}
+                    <p className="text-sm font-semibold shrink-0 text-text">
                       {tx.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </p>
                   </div>

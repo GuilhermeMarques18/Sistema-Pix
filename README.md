@@ -1,5 +1,12 @@
 # Pix Agendado (`feat/scheduled-pix`)
 
+## Telemetria
+
+Prometheus e Grafana estão incluídos no Docker Compose. Consulte o
+[guia de telemetria](docs/TELEMETRIA.md) para iniciar os serviços e importar
+o dashboard com quatro acompanhamentos: tráfego HTTP, erros, latência p95
+e memória JVM. Grafana: `http://localhost:3002`; Prometheus: `http://localhost:9090`.
+
 Implementação do fluxo de **Pix Agendado** no projeto `sistem-pix`, contemplando persistência por meio de migração de banco de dados, agendamento com validação de senha, idempotência e data futura, execução assíncrona em background e integração com o fluxo de envio de Pix no frontend.
 
 ## 📚 Documentação da API (Swagger / OpenAPI)

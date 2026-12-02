@@ -135,6 +135,8 @@ class PixTransactionServiceTest {
                 .valor(request.valor())
                 .descricao(request.descricao())
                 .dataHora(dataHora)
+                .nomeRemetente(authenticatedUser.getName())
+                .nomeDestinatario(destinationUser.getName())
                 .location(PixLocationData.from(location))
                 .build();
 
@@ -151,6 +153,8 @@ class PixTransactionServiceTest {
         assertEquals(request.valor(), response.valor());
         assertEquals(request.descricao(), response.descricao());
         assertEquals(dataHora, response.dataHora());
+        assertEquals(authenticatedUser.getName(), response.nomeRemetente());
+        assertEquals(destinationUser.getName(), response.nomeDestinatario());
 
         ArgumentCaptor<PixTransaction> transactionCaptor = ArgumentCaptor.forClass(PixTransaction.class);
         verify(pixTransactionRepository).saveAndFlush(transactionCaptor.capture());
@@ -160,6 +164,7 @@ class PixTransactionServiceTest {
         assertEquals(contaDestinoId, transactionSentToRepository.getContaDestinoId());
         assertEquals(request.valor(), transactionSentToRepository.getValor());
         assertEquals(request.descricao(), transactionSentToRepository.getDescricao());
+        assertEquals(authenticatedUser.getName(), transactionSentToRepository.getNomeRemetente());
         assertEquals(location.latitude(), transactionSentToRepository.getLocation().getLatitude());
         assertEquals(location.longitude(), response.location().longitude());
         assertEquals(location.accuracyMeters(), response.location().accuracyMeters());

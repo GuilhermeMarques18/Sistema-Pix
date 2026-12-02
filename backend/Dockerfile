@@ -15,6 +15,6 @@ USER spring:spring
 
 COPY --from=builder /app/target/*.jar app.jar
 
-EXPOSE 3000
+EXPOSE 18080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
