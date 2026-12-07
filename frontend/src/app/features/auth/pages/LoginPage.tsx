@@ -68,9 +68,9 @@ export function LoginPage() {
         {/* ── Card inferior de senha ── */}
 
         <div
-          className="rounded-t-3xl px-6 py-10 h-1/2 w-11/12 border-[1px] border-x-slate-600 bg-bg-card"
+          className="rounded-t-3xl px-6 py-10 h-1/2 w-11/12 border-[1px] border-border bg-white shadow-xl"
         >
-          <h2 className="mb-6 text-[17px] font-bold text-white">
+          <h2 className="mb-6 text-[17px] font-bold text-text">
             Entre na sua conta
           </h2>
 
@@ -81,7 +81,7 @@ export function LoginPage() {
           >
             {/* Label + campo de e-mail */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-sm font-medium text-white">
+              <Label htmlFor="email" className="text-sm font-medium text-text">
                 E-mail
               </Label>
               <Input
@@ -101,7 +101,7 @@ export function LoginPage() {
 
             {/* Label + campo de senha */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-sm font-medium text-white">
+              <Label htmlFor="password" className="text-sm font-medium text-text">
                 Senha
               </Label>
 
@@ -121,7 +121,7 @@ export function LoginPage() {
                   type="button"
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary
-                               transition-colors hover:text-white"
+                               transition-colors hover:text-text"
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
                   {showPassword

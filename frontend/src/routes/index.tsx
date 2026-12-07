@@ -3,6 +3,7 @@ import { RequireSession } from '@/app/core/auth/RequireSession';
 import { LoginPage } from '@/app/features/auth';
 import { DashboardPage } from '@/app/features/dashboard';
 import { ExtratoPage } from '@/app/features/extrato';
+import { TransactionDetailPage } from '@/app/features/extrato/pages/TransactionDetailPage';
 import { InitPage } from '@/app/features/init';
 import { RegisterPage } from '@/app/features/register';
 import { AjustesPage } from '@/app/features/settings';
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route element={<AppShellLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/extrato" element={<ExtratoPage />} />
+          <Route path="/extrato/:id" element={<TransactionDetailPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
           <Route path="/receive" element={<ReceivePage />} />
