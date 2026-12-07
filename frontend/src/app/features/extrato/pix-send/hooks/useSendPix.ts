@@ -24,6 +24,19 @@ function initialData(account: AccountSummary | null): SendPixFlowData {
   };
 }
 
+function createPixRequestId(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
 export function useSendPix(onSuccess?: () => Promise<unknown>, scheduled = false) {
   const { account } = useSession();
   const [pending] = useState(() => account ? readPendingPix(account.id, scheduled) : null);
@@ -36,7 +49,7 @@ export function useSendPix(onSuccess?: () => Promise<unknown>, scheduled = false
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [locationStatus, setLocationStatus] = useState<'idle' | 'requesting' | 'captured' | 'denied' | 'unavailable'>('idle');
   const [locationMessage, setLocationMessage] = useState('A localização é opcional; o PIX continuará mesmo se não for compartilhada.');
-  const requestId = useRef(pending?.requestId ?? crypto.randomUUID());
+  const requestId = useRef(pending?.requestId ?? createPixRequestId());
   const busy = useRef(false);
 
   const submitKey = async (key: string, type: PixKeyType) => {
@@ -51,7 +64,7 @@ export function useSendPix(onSuccess?: () => Promise<unknown>, scheduled = false
       const canonicalKey = normalizePixKey(type, key);
       const recipient = await pixSendService.resolveRecipient(type, canonicalKey);
       if (recipient.contaDestinoId === source.id) throw new Error('Não é possível enviar Pix para sua própria conta.');
-      requestId.current = crypto.randomUUID();
+      requestId.current = createPixRequestId();
       setFlowData({
         ...initialData(source), chavePix: recipient.chave, keyType: recipient.tipo,
         contaDestinoId: recipient.contaDestinoId, recipientName: recipient.nome, recipientDocument: recipient.documentoMascarado,
@@ -76,7 +89,7 @@ export function useSendPix(onSuccess?: () => Promise<unknown>, scheduled = false
     if (description.trim().length > 100) { setError('Use no máximo 100 caracteres na descrição.'); return; }
     const date = localDate ? new Date(localDate) : null;
     if (scheduled && (!date || !Number.isFinite(date.getTime()) || date.getTime() <= Date.now())) { setError('Informe uma data e hora futuras para o agendamento.'); return; }
-    requestId.current = crypto.randomUUID();
+    requestId.current = createPixRequestId();
     setFlowData((current) => ({ ...current, valor: value, descricao: description.trim(), scheduledAt: date?.toISOString() }));
     setError(null);
     setStep('confirmar-valor');
@@ -177,7 +190,7 @@ export function useSendPix(onSuccess?: () => Promise<unknown>, scheduled = false
       setFlowData(initialData(freshAccount));
       setLocationStatus('idle');
       setLocationMessage('A localização é opcional; o PIX continuará mesmo se não for compartilhada.');
-      requestId.current = crypto.randomUUID();
+      requestId.current = createPixRequestId();
       setReceipt(null);
       setError(null);
       setStep('inserir-chave');
