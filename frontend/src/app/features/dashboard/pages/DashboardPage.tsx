@@ -10,12 +10,14 @@ import { PixKeysCard } from '../components/PixKeysCard';
 import { ScheduledPixList } from '../components/ScheduledPixList';
 import { ArrowUpRight, CurrencyCircleDollar, Clock } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { pixKeysService } from '@/app/features/keys/services/pixKeys.service';
 import type { PixKey } from '@/app/features/keys/types';
 
 export function DashboardPage() {
   const { account, transactions, transactionsUsed, isLoading, error, reload } = useDashboard();
   const [pixKeys, setPixKeys] = useState<PixKey[]>([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadKeys() {
@@ -111,12 +113,22 @@ export function DashboardPage() {
               trend="18%"
               iconBg="bg-green-100"
             />
-            <StatsCard
-              icon={<Clock size={24} weight="bold" className="text-orange-600" />}
-              label="Última transação"
-              value={lastTransaction ? 'Hoje' : '--'}
-              iconBg="bg-orange-100"
-            />
+            
+            {/* Card de Ação: Fazer Pix */}
+            <div className="bg-gradient-to-br from-purple-700 to-purple-900 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer group"
+                 onClick={() => navigate('/extrato')}>
+              <div className="flex flex-col items-center justify-center h-full text-center gap-3">
+                <div className="bg-white/20 rounded-full p-3 group-hover:bg-white/30 transition-colors">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 5V19M5 12H19" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-white">Fazer Pix</p>
+                  <p className="text-xs text-white/80 mt-1">Enviar agora</p>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Chaves Pix Card - 1/3 da largura */}

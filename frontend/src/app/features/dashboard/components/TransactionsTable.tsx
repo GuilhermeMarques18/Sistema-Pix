@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowUpRight, ArrowDownLeft } from '@phosphor-icons/react';
+import { useNavigate } from 'react-router-dom';
 
 interface Transaction {
   id: string;
@@ -62,6 +63,8 @@ function getStatusLabel(status: string) {
 }
 
 export function TransactionsTable({ transactions }: TransactionsTableProps) {
+  const navigate = useNavigate();
+  
   if (transactions.length === 0) {
     return (
       <div className="bg-white rounded-2xl p-8 text-center border border-border">
@@ -87,7 +90,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             {transactions.map((transaction) => (
               <tr
                 key={transaction.id}
-                className="border-b border-border last:border-0 hover:bg-bg-input transition-colors"
+                onClick={() => navigate(`/extrato/${transaction.id}`)}
+                className="border-b border-border last:border-0 hover:bg-bg-input transition-colors cursor-pointer"
               >
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
