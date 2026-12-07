@@ -17,6 +17,7 @@ import { AdminPage } from '@/app/features/admin/pages/AdminPage';
 import { AccountPendingPage } from '@/app/features/admin/pages/AccountPendingPage';
 import { ContactsPage } from '@/app/features/contacts/pages/ContactsPage';
 import { ActivityHistoryPage } from '@/app/features/activity-history/pages/ActivityHistoryPage';
+import { DisputesPage } from '@/app/features/disputes/pages/DisputesPage';
 
 export function AppRoutes() {
   return (
@@ -39,6 +40,7 @@ export function AppRoutes() {
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/activity" element={<ActivityHistoryPage />} />
           <Route path="/receive" element={<ReceivePage />} />
+          <Route path="/disputas" element={<DisputesPage />} />
           <Route path="/keys">
             <Route index element={<KeysPage />} />
             <Route path="new" element={<NewKeyPage />} />

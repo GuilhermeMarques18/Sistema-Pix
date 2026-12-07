@@ -1,4 +1,66 @@
-# Pix Agendado (`feat/scheduled-pix`)
+# Sistema Pix
+
+Sistema completo de pagamentos Pix com agendamento, disputas, contatos favoritos e painel administrativo.
+
+## 🚀 Como executar o projeto
+
+### Backend
+
+O backend utiliza Docker Compose para orquestrar todos os serviços necessários (PostgreSQL, Prometheus, Grafana):
+
+```bash
+# No diretório raiz do projeto
+docker compose up -d --build
+```
+
+O backend estará disponível em `http://localhost:8080`
+
+### Frontend
+
+```bash
+# No diretório frontend
+cd frontend
+npm install
+npm run dev
+```
+
+O frontend estará disponível em `http://localhost:5173` (ou a porta configurada pelo Vite)
+
+## 📋 Funcionalidades
+
+### Usuários
+- ✅ Cadastro e autenticação
+- ✅ Aprovação de contas pelo admin (contas criadas ficam bloqueadas até aprovação)
+- ✅ Perfil e configurações
+- ✅ Histórico de atividades e logins
+
+### Chaves Pix
+- ✅ Registrar chaves (CPF, E-mail, Telefone, Aleatória)
+- ✅ Validação em tempo real
+- ✅ Editar e remover chaves
+
+### Transações
+- ✅ Enviar Pix imediato
+- ✅ Agendar Pix (data futura)
+- ✅ Receber Pix
+- ✅ Extrato com histórico completo
+- ✅ Notificações por e-mail
+
+### Contatos
+- ✅ Adicionar contatos favoritos
+- ✅ Enviar Pix rapidamente para contatos
+
+### Disputas
+- ✅ Abrir disputa sobre transação
+- ✅ Aceitar ou contestar (usuários)
+- ✅ Julgar disputa (admins)
+
+### Painel Administrativo
+- ✅ Aprovar/rejeitar contas bloqueadas
+- ✅ Gerenciar usuários
+- ✅ Visualizar todas as transações
+- ✅ Julgar disputas
+- ✅ Gerenciar contas
 
 ## Telemetria
 

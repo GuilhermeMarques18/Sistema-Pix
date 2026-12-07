@@ -38,8 +38,8 @@ export function InitPage() {
             com segurança<br />
             e praticidade
           </h1>
-          <div className="mt-1 shrink-0" aria-label="Logo Sistema Pix">
-            <PixIcon size={40} />
+          <div className="mt-1 shrink-0" aria-label="Logo SidBanc">
+            <img src="/assets/images/logo-do-banco.jpeg" alt="SidBanc" className="w-10 h-10 rounded-lg object-cover shadow-lg" />
           </div>
         </div>
 
@@ -90,8 +90,8 @@ export function InitPage() {
               com segurança<br />
               e praticidade
             </h1>
-            <div className="mt-1 shrink-0" aria-label="Logo Sistema Pix">
-              <PixIcon size={48} />
+            <div className="mt-1 shrink-0" aria-label="Logo SidBanc">
+              <img src="/assets/images/logo-do-banco.jpeg" alt="SidBanc" className="w-12 h-12 rounded-xl object-cover shadow-lg" />
             </div>
           </div>
 
@@ -109,18 +109,11 @@ export function InitPage() {
 
             {/* Logo + título */}
             <div className="flex flex-col items-center mb-10">
-              <div
-                className="mb-5 flex items-center justify-center rounded-full"
-                style={{
-                  width: 72,
-                  height: 72,
-                  border: '1.5px solid rgba(50, 188, 169, 0.45)',
-                }}
-              >
-                <PixIcon size={42} />
+              <div className="mb-5">
+                <img src="/assets/images/logo-do-banco.jpeg" alt="SidBanc" className="w-18 h-18 rounded-2xl object-cover shadow-xl" />
               </div>
               <h2 className="text-2xl font-bold text-text text-center leading-tight">
-                Bem-vindo ao<br />Sistema Pix
+                Bem-vindo ao<br />SidBanc
               </h2>
               <p className="mt-2 text-sm text-text-secondary text-center">
                 Acesse sua conta ou crie uma nova
