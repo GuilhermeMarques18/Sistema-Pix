@@ -66,9 +66,14 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Executar testes do frontend
         run: npm test
+      - name: Compilar o frontend para produção
+        env:
+          NEXT_STANDALONE: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
 
   deploy:
-    name: Deploy do backend na VPS Oracle
+    name: Deploy do backend e frontend na VPS Oracle
     needs: [backend-tests, frontend-tests]
     if: github.ref == 'refs/heads/staging' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -85,11 +90,12 @@ jobs:
           DB_USER: ${{ secrets.DB_USER }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          FRONTEND_PUBLIC_ORIGIN: ${{ vars.FRONTEND_PUBLIC_ORIGIN || format('http://{0}:13001', secrets.ORACLE_HOST) }}
         with:
           host: ${{ secrets.ORACLE_HOST }}
           username: ubuntu
           key: ${{ secrets.ORACLE_SSH_KEY }}
-          envs: DEPLOY_SHA,DB_URL,DB_USER,DB_PASSWORD,JWT_SECRET
+          envs: DEPLOY_SHA,DB_URL,DB_USER,DB_PASSWORD,JWT_SECRET,FRONTEND_PUBLIC_ORIGIN
           command_timeout: 15m
           script: |
             set -eu
@@ -113,5 +119,7 @@ jobs:
               exit 1
             fi
 
-            docker compose up -d --build backend
-            curl --fail --silent --show-error --output /dev/null --retry 12 --retry-connrefused --retry-delay 5 --max-time 5 http://127.0.0.1:18080/v3/api-docs
+            if ! docker compose up -d --build --wait --wait-timeout 180 backend frontend; then
+              docker compose ps -a postgres backend frontend
+              exit 1
+            fi

@@ -38,8 +38,34 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:13001,http://127.0.0.1:13001},${FRONTEND_PUBLIC_ORIGIN:-}"
     ports:
       - "18080:18080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18080/v3/api-docs"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 20s
+    networks:
+      - sistem-pix-net
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: sistem-pix-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "13001:13001"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:13001/"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 5s
     networks:
       - sistem-pix-net
 
