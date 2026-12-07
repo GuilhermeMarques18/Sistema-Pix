@@ -3,6 +3,7 @@ const apiProxyTarget = (process.env.API_PROXY_TARGET || 'http://localhost:18080'
 
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  output: process.env.NEXT_STANDALONE === 'true' ? 'standalone' : undefined,
   trailingSlash: true,
   images: {
     unoptimized: true,
