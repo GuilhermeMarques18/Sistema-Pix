@@ -6,33 +6,33 @@
 
 @layer base {
   :root {
-    --background: #151B1F;
-    --foreground: #E6E6E6;
+    --background: #F9FAFB;
+    --foreground: #111827;
 
-    --card: #151B1F;
-    --card-foreground: #E6E6E6;
+    --card: #FFFFFF;
+    --card-foreground: #111827;
 
-    --popover: #23272C;
-    --popover-foreground: #E6E6E6;
+    --popover: #FFFFFF;
+    --popover-foreground: #111827;
 
-    --primary: #29925F;
-    --primary-foreground: #E6E6E6;
+    --primary: #7C3AED;
+    --primary-foreground: #FFFFFF;
 
-    --secondary: #23272C;
-    --secondary-foreground: #E6E6E6;
+    --secondary: #F3F4F6;
+    --secondary-foreground: #111827;
 
-    --muted: #23272C;
-    --muted-foreground: #9EA2A6;
+    --muted: #F3F4F6;
+    --muted-foreground: #6B7280;
 
-    --accent: #33AA6E;
-    --accent-foreground: #E6E6E6;
+    --accent: #7C3AED;
+    --accent-foreground: #FFFFFF;
 
-    --destructive: #C86159;
-    --destructive-foreground: #E6E6E6;
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
 
-    --border: #23272C;
-    --input: #23272C;
-    --ring: #32BCA9;
+    --border: #E5E7EB;
+    --input: #F3F4F6;
+    --ring: #7C3AED;
 
     --radius: 0.5rem;
   }
@@ -44,13 +44,13 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
     font-size: 14px;
   }
 
   @media (min-width: 768px) {
     html {
-      font-size: 20px;
+      font-size: 16px;
     }
   }
 

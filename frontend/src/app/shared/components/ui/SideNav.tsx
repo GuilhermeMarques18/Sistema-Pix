@@ -1,6 +1,6 @@
 "use client";
 
-import { House, ListBullets, Gear, ShieldStar, AddressBook, ClockCounterClockwise } from "@phosphor-icons/react";
+import { House, ListBullets, Gear, ShieldStar, AddressBook, ClockCounterClockwise, Scales } from "@phosphor-icons/react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { PixIcon } from "./PixIcon";
 import { useSession } from "@/app/core/auth/SessionProvider";
@@ -41,6 +41,11 @@ const navItems: NavItem[] = [
     icon: (active) => <PixIcon size={22} className={active ? "opacity-100" : "opacity-50"} />,
   },
   {
+    label: "Disputas",
+    path: "/disputas",
+    icon: (active) => <Scales size={22} weight={active ? "fill" : "regular"} />,
+  },
+  {
     label: "Ajustes",
     path: "/ajustes",
     icon: (active) => <Gear size={22} weight={active ? "fill" : "regular"} />,
@@ -66,8 +71,8 @@ export function SideNav() {
     <aside className="hidden md:flex flex-col w-72 min-h-screen border-r border-bg-input bg-bg shrink-0">
       {/* Logo */}
       <div className="flex items-center gap-3 px-6 py-6 border-b border-bg-input">
-        <PixIcon size={28} />
-        <span className="text-base font-bold text-text">Sistema Pix</span>
+        <img src="/assets/images/logo-do-banco.jpeg" alt="SidBanc" className="w-8 h-8 rounded-lg object-cover" />
+        <span className="text-base font-bold text-text">SidBanc</span>
       </div>
 
       {/* Nav items */}

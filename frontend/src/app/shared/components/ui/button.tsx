@@ -8,11 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-brand-button text-text hover:bg-brand-element',
-        destructive: 'bg-text-negative text-text hover:bg-text-negative/90',
-        outline: 'border border-bg-input bg-transparent hover:bg-bg-input text-text',
+        default: 'bg-purple-700 text-white hover:bg-purple-800',
+        destructive: 'bg-red-600 text-white hover:bg-red-700',
+        outline: 'border border-border bg-transparent hover:bg-bg-input text-text',
         ghost: 'hover:bg-bg-input text-text',
-        link: 'text-brand-logo underline-offset-4 hover:underline',
+        link: 'text-purple-700 underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-10 px-4 py-2',

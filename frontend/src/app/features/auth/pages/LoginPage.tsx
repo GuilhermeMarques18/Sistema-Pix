@@ -37,23 +37,19 @@ export function LoginPage() {
       <div
         className="flex items-center h-full min-h-[100dvh] md:min-h-0 md:h-auto md:rounded-2xl md:shadow-2xl w-full max-w-md flex-col md:overflow-hidden"
         style={{
-          background: 'linear-gradient(180deg, #12372e 0%, #131A1F 50%, #131A1F 100%)',
+          background: 'linear-gradient(180deg, #6D28D9 0%, #5B21B6 50%, #4C1D95 100%)',
         }}
       >
 
         {/* ── Seção superior: logo + identificação ── */}
         <div className="flex flex-1 flex-col items-center justify-center px-5 pb-8 pt-16">
-          {/* Círculo com borda teal ao redor do logo */}
-          <div
-            className="mb-6 flex items-center justify-center rounded-full"
-            style={{
-              width: 76,
-              height: 76,
-              border: '1.5px solid rgba(50, 188, 169, 0.45)',
-            }}
-            aria-label="Logo Sistema Pix"
-          >
-            <PixIcon size={44} />
+          {/* Logo do banco */}
+          <div className="mb-6">
+            <img 
+              src="/assets/images/logo-do-banco.jpeg" 
+              alt="SidBanc" 
+              className="w-20 h-20 rounded-2xl object-cover shadow-xl"
+            />
           </div>
 
           {/* Saudação */}
@@ -94,7 +90,7 @@ export function LoginPage() {
                 autoComplete="email"
                 placeholder="seu@email.com"
                 className="h-12 w-full rounded-xl border-0 bg-bg-input text-base
-                             text-white placeholder:text-text-secondary
+                             text-text placeholder:text-text-secondary
                              focus:outline-none focus:ring-1 focus:ring-brand-logo"
                 {...register('email')}
               />
@@ -115,7 +111,7 @@ export function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   className="h-12 w-full rounded-xl border-0 bg-bg-input pr-12 text-base
-                               text-white placeholder:text-text-secondary
+                               text-text placeholder:text-text-secondary
                                focus:outline-none focus:ring-1 focus:ring-brand-logo"
                   {...register('password')}
                 />

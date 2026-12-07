@@ -1,55 +1,28 @@
-"use client";
+'use client';
 
-interface DashboardHeaderProps {
-  userName: string;
-}
-
-/** Extrai a inicial do primeiro nome */
-function getInitial(name: string): string {
-  return name.trim().charAt(0).toUpperCase();
-}
-
-export function DashboardHeader({ userName }: DashboardHeaderProps) {
+export function DashboardHeader() {
   return (
-    <header
-      className="relative w-full overflow-hidden"
-      style={{ minHeight: "200px" }}
-    >
-      {/* Banner de fundo */}
-      <img
-        src="/assets/images/banner.svg"
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-
-      {/* Conteúdo sobre o banner */}
-      <div className="relative z-10 flex items-center gap-4 px-6 pt-12 pb-10">
-        {/* Avatar circular */}
-        <div
-          className="flex h-14 w-14 flex-shrink-0 items-center justify-center
-            rounded-full bg-brand-element text-bg text-xl font-bold border-2 border-white/20 shadow-lg"
-          aria-hidden="true"
-        >
-          {getInitial(userName)}
-        </div>
-
-        {/* Nome + conta */}
-        <div>
-          <p className="text-lg font-bold text-white leading-tight drop-shadow">
-            Olá, {userName}
-          </p>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-sm text-white/80">Sua conta</span>
-            <span
-              className="rounded bg-brand-element/30 border border-brand-element/50
-                px-2 py-0.5 text-[11px] font-semibold tracking-wider text-brand-element"
-            >
-              PIX
-            </span>
-          </div>
-        </div>
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900 via-purple-800 to-purple-700 p-8 mb-6">
+      {/* Decoração de fundo */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 right-32 w-64 h-64 bg-pink-500/20 rounded-full blur-2xl"></div>
+      
+      {/* Ilustração do celular (opcional - pode adicionar depois) */}
+      <div className="absolute right-8 top-1/2 -translate-y-1/2 opacity-20">
+        <div className="w-48 h-80 bg-white/10 rounded-3xl"></div>
       </div>
-    </header>
+
+      {/* Conteúdo */}
+      <div className="relative z-10 max-w-2xl">
+        <h1 className="text-3xl font-bold text-white mb-2">
+          Pix descomplicado,
+          <br />
+          para você ir mais longe.
+        </h1>
+        <p className="text-white/90 text-base">
+          Realize, receba e gerencie suas transações de forma rápida e segura.
+        </p>
+      </div>
+    </div>
   );
 }
