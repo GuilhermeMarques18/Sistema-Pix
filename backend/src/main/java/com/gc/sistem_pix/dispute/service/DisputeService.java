@@ -42,7 +42,7 @@ public class DisputeService {
     public DisputeResponseDTO abrirDisputa(CreateDisputeRequest request, UserModel usuarioLogado) {
         validateAuthenticatedUser(usuarioLogado);
 
-        PixTransaction transacao = pixTransactionRepository.findById(request.idTransacao()).orElseThrow(
+        PixTransaction transacao = pixTransactionRepository.findByIdForUpdate(request.idTransacao()).orElseThrow(
                 () -> new ResourceNotFoundException("Transação Pix não encontrada: " + request.idTransacao()));
 
         AccountModel contaOrigem = accountRepository.findByUserId(usuarioLogado.getId())
@@ -55,12 +55,15 @@ public class DisputeService {
         if (transacao.isTransacaoEstornada()) {
             throw new InvalidDisputeOperationException("Esta transação já foi estornada e não permite disputa");
         }
+        if (transacao.getDisputaEstornoId() != null) {
+            throw new InvalidDisputeOperationException("Um estorno não pode ser disputado");
+        }
 
         if (disputeRepository.existsByTransacaoIdTransacao(transacao.getIdTransacao())) {
             throw new DisputeAlreadyExistsException("Já existe uma disputa registrada para esta transação");
         }
 
-        LocalDateTime prazoLimite = transacao.getDataHora().plusDays(3);
+        LocalDateTime prazoLimite = transacao.disputeDeadline();
         if (LocalDateTime.now().isAfter(prazoLimite)) {
             throw new DisputeTimeLimitExceededException(
                     "O prazo limite de 3 dias corridos para abertura de disputa expirou em " + prazoLimite);
@@ -93,7 +96,7 @@ public class DisputeService {
     public DisputeResponseDTO cancelarDisputa(UUID disputeId, UserModel usuarioLogado) {
         validateAuthenticatedUser(usuarioLogado);
 
-        DisputeModel disputa = findDisputeOrThrow(disputeId);
+        DisputeModel disputa = findDisputeForUpdate(disputeId);
 
         if (!disputa.getContaSolicitante().getUser().getId().equals(usuarioLogado.getId())) {
             throw new InvalidDisputeOperationException("Apenas o emissor da disputa pode cancelá-la");
@@ -122,7 +125,7 @@ public class DisputeService {
     public DisputeResponseDTO aceitarDisputaPeloRecebedor(UUID disputeId, UserModel usuarioLogado) {
         validateAuthenticatedUser(usuarioLogado);
 
-        DisputeModel disputa = findDisputeOrThrow(disputeId);
+        DisputeModel disputa = findDisputeForUpdate(disputeId);
 
         if (!disputa.getContaDestino().getUser().getId().equals(usuarioLogado.getId())) {
             throw new InvalidDisputeOperationException("Apenas o recebedor da transação pode aceitar a reversão");
@@ -149,7 +152,7 @@ public class DisputeService {
             UserModel usuarioLogado) {
         validateAuthenticatedUser(usuarioLogado);
 
-        DisputeModel disputa = findDisputeOrThrow(disputeId);
+        DisputeModel disputa = findDisputeForUpdate(disputeId);
 
         if (!disputa.getContaDestino().getUser().getId().equals(usuarioLogado.getId())) {
             throw new InvalidDisputeOperationException("Apenas o recebedor da transação pode contestar a reversão");
@@ -178,7 +181,7 @@ public class DisputeService {
             throw new AccessDeniedException("Apenas administradores ou o Owner podem julgar disputas");
         }
 
-        DisputeModel disputa = findDisputeOrThrow(disputeId);
+        DisputeModel disputa = findDisputeForUpdate(disputeId);
 
         if (disputa.getStatus() != DisputeStatus.ABERTA && disputa.getStatus() != DisputeStatus.CONTESTADA) {
             throw new InvalidDisputeOperationException(
@@ -283,8 +286,11 @@ public class DisputeService {
         PixTransaction estornoPix = PixTransaction.builder()
                 .contaOrigemId(contaDestino.getId())
                 .contaDestinoId(contaOrigem.getId())
+                .nomeRemetente(contaDestino.getUser().getName())
+                .nomeDestinatario(contaOrigem.getUser().getName())
                 .valor(disputa.getValor())
                 .descricao("Estorno Pix ref. disputa " + disputa.getIdDisputa())
+                .disputaEstornoId(disputa.getIdDisputa())
                 .build();
 
         pixTransactionRepository.save(estornoPix);
@@ -292,6 +298,11 @@ public class DisputeService {
 
     private DisputeModel findDisputeOrThrow(UUID disputeId) {
         return disputeRepository.findById(disputeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Disputa não encontrada: " + disputeId));
+    }
+
+    private DisputeModel findDisputeForUpdate(UUID disputeId) {
+        return disputeRepository.findByIdForUpdate(disputeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Disputa não encontrada: " + disputeId));
     }
 

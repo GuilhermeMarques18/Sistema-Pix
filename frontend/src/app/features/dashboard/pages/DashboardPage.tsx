@@ -8,28 +8,32 @@ import { StatsCard } from '../components/StatsCard';
 import { TransactionsTable } from '../components/TransactionsTable';
 import { PixKeysCard } from '../components/PixKeysCard';
 import { ScheduledPixList } from '../components/ScheduledPixList';
-import { ArrowUpRight, CurrencyCircleDollar, Clock } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { QuickActions } from '../components/QuickActions';
+import { ArrowUpRight, CurrencyCircleDollar } from '@phosphor-icons/react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getApiErrorMessage } from '@/app/shared/lib/apiError';
 import { pixKeysService } from '@/app/features/keys/services/pixKeys.service';
 import type { PixKey } from '@/app/features/keys/types';
 
 export function DashboardPage() {
-  const { account, transactions, transactionsUsed, isLoading, error, reload } = useDashboard();
+  const { account, transactions, transactionsUsed, metrics, isLoading, error, reload } = useDashboard();
   const [pixKeys, setPixKeys] = useState<PixKey[]>([]);
-  const navigate = useNavigate();
+  const [isLoadingKeys, setIsLoadingKeys] = useState(true);
+  const [keysError, setKeysError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function loadKeys() {
-      try {
-        const keys = await pixKeysService.listMine();
-        setPixKeys(keys);
-      } catch (err) {
-        console.error('Erro ao carregar chaves:', err);
-      }
+  const loadKeys = useCallback(async () => {
+    setIsLoadingKeys(true);
+    setKeysError(null);
+    try {
+      setPixKeys(await pixKeysService.listMine());
+    } catch (err) {
+      setKeysError(getApiErrorMessage(err, 'Não foi possível carregar suas chaves Pix.'));
+    } finally {
+      setIsLoadingKeys(false);
     }
-    void loadKeys();
   }, []);
+  useEffect(() => { void loadKeys(); }, [loadKeys]);
 
   if (isLoading) {
     return <p className="px-4 pt-6 text-sm text-text-secondary">Carregando sua conta...</p>;
@@ -44,23 +48,6 @@ export function DashboardPage() {
     );
   }
 
-  // Calcular estatísticas
-  const totalReceived = transactions
-    .filter(t => t.type === 'credit')
-    .reduce((sum, t) => sum + t.amount, 0);
-  
-  const lastTransaction = transactions[0];
-
-  // Mapear transações para o formato da tabela
-  const tableTransactions = transactions.map(t => ({
-    id: t.id,
-    date: t.time, // Usar o timestamp completo
-    description: t.name,
-    value: t.amount,
-    type: t.type === 'credit' ? ('ENTRADA' as const) : ('SAIDA' as const),
-    status: 'CONCLUIDA' as const,
-  }));
-
   return (
     <div className="min-h-screen bg-bg">
       {/* Container principal com padding */}
@@ -72,7 +59,7 @@ export function DashboardPage() {
         <div className="mb-6">
           <div className="bg-white rounded-2xl p-6 border border-border shadow-sm">
             <BalanceCard
-              balance={account.balance}
+              balance={account.availableBalance}
               transactionsUsed={transactionsUsed}
               transactionLimit={account.transactionLimit}
               pixLimit={account.pixLimit}
@@ -95,45 +82,33 @@ export function DashboardPage() {
           </div>
         )}
 
+        <div className="mb-6 rounded-2xl border border-border bg-bg">
+          <QuickActions onRefresh={reload} blocked={account.status === 'BLOQUEADA'} />
+        </div>
+
         {/* Grid Principal: Stats + Chaves Pix */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
           {/* Stats Cards - 2/3 da largura */}
-          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
             <StatsCard
               icon={<ArrowUpRight size={24} weight="bold" className="text-purple-700" />}
-              label="Transações realizadas"
-              value={transactions.length.toString()}
-              trend="12%"
+              label="Transações de hoje"
+              value={metrics?.count.toLocaleString('pt-BR') ?? '—'}
+              trend={metrics?.countTrend}
               iconBg="bg-purple-100"
             />
             <StatsCard
               icon={<CurrencyCircleDollar size={24} weight="bold" className="text-green-600" />}
-              label="Valor movimentado"
-              value={`R$ ${totalReceived.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
-              trend="18%"
+              label="Valor movimentado hoje"
+              value={metrics?.moved.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) ?? '—'}
+              trend={metrics?.movedTrend}
               iconBg="bg-green-100"
             />
-            
-            {/* Card de Ação: Fazer Pix */}
-            <div className="bg-gradient-to-br from-purple-700 to-purple-900 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all cursor-pointer group"
-                 onClick={() => navigate('/extrato')}>
-              <div className="flex flex-col items-center justify-center h-full text-center gap-3">
-                <div className="bg-white/20 rounded-full p-3 group-hover:bg-white/30 transition-colors">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 5V19M5 12H19" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-lg font-bold text-white">Fazer Pix</p>
-                  <p className="text-xs text-white/80 mt-1">Enviar agora</p>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Chaves Pix Card - 1/3 da largura */}
           <div className="lg:col-span-1">
-            <PixKeysCard keys={pixKeys} />
+            <PixKeysCard keys={pixKeys} isLoading={isLoadingKeys} error={keysError} onRetry={() => void loadKeys()} />
           </div>
         </div>
 
@@ -144,11 +119,11 @@ export function DashboardPage() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-text">Suas transações</h2>
-            <button className="text-sm text-purple-700 hover:text-purple-800 font-medium">
+            <Link to="/extrato" className="text-sm text-purple-700 hover:text-purple-800 font-medium">
               Ver todas
-            </button>
+            </Link>
           </div>
-          <TransactionsTable transactions={tableTransactions} />
+          <TransactionsTable transactions={transactions} />
         </div>
 
         {/* Banner de Segurança */}
@@ -177,9 +152,9 @@ export function DashboardPage() {
                 Suas informações estão protegidas com a mais alta tecnologia.
               </p>
             </div>
-            <button className="text-purple-700 hover:text-purple-800 font-medium text-sm">
-              Saiba mais →
-            </button>
+            <Link to="/activity" className="text-purple-700 hover:text-purple-800 font-medium text-sm">
+              Ver atividade da conta
+            </Link>
           </div>
         </div>
       </div>

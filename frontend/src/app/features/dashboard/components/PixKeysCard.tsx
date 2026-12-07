@@ -1,17 +1,14 @@
 'use client';
 
 import { CreditCard, Envelope, DeviceMobile, Hash } from '@phosphor-icons/react';
-import { useRouter } from 'next/navigation';
-
-interface PixKey {
-  id: string;
-  type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random';
-  value: string;
-  status: 'active' | 'suspended';
-}
+import { Link } from 'react-router-dom';
+import type { PixKey } from '@/app/features/keys/types';
 
 interface PixKeysCardProps {
   keys: PixKey[];
+  isLoading: boolean;
+  error: string | null;
+  onRetry: () => void;
 }
 
 function getKeyIcon(type: string) {
@@ -61,41 +58,46 @@ function maskKey(type: string, key: string) {
   return key;
 }
 
-export function PixKeysCard({ keys }: PixKeysCardProps) {
-  const router = useRouter();
-
+export function PixKeysCard({ keys, isLoading, error, onRetry }: PixKeysCardProps) {
   return (
     <div className="bg-white rounded-2xl p-6 border border-border">
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-bold text-text">Suas chaves Pix</h3>
-        <button
-          onClick={() => router.push('/keys')}
+        <Link
+          to="/keys"
           className="text-sm text-purple-700 hover:text-purple-800 font-medium"
         >
           Gerenciar
-        </button>
+        </Link>
       </div>
 
-      {keys.length === 0 ? (
+      {isLoading ? (
+        <p role="status" className="text-sm text-text-secondary">Carregando chaves Pix...</p>
+      ) : error ? (
+        <div role="alert" className="flex flex-col gap-2 text-sm text-text-negative">
+          <p>{error}</p>
+          <button type="button" onClick={onRetry} className="w-fit text-brand-element hover:underline">Tentar novamente</button>
+        </div>
+      ) : keys.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-sm text-text-secondary mb-4">Você ainda não tem chaves Pix cadastradas</p>
-          <button
-            onClick={() => router.push('/keys/new')}
+          <Link
+            to="/keys/new"
             className="inline-flex items-center gap-2 px-4 py-2 bg-purple-700 text-white rounded-lg
               hover:bg-purple-800 transition-colors font-medium text-sm"
           >
             + Cadastrar nova chave
-          </button>
+          </Link>
         </div>
       ) : (
         <>
           <div className="space-y-3 mb-4">
             {keys.slice(0, 3).map((key) => (
-              <div
+              <Link
                 key={key.id}
                 className="flex items-center gap-3 p-3 rounded-lg bg-bg-input hover:bg-bg-input-hover
                   transition-colors cursor-pointer"
-                onClick={() => router.push('/keys')}
+                to={`/keys/${key.id}/edit`}
               >
                 <div className="flex-shrink-0 text-purple-700">
                   {getKeyIcon(key.type)}
@@ -105,8 +107,9 @@ export function PixKeysCard({ keys }: PixKeysCardProps) {
                   <p className="text-sm font-medium text-text truncate">
                     {maskKey(key.type, key.value)}
                   </p>
+                  {key.status === 'suspended' && <p className="text-xs text-text-warning">Suspensa</p>}
                 </div>
-                <button className="text-text-secondary hover:text-text">
+                <span aria-hidden="true" className="text-text-secondary">
                   <svg
                     width="16"
                     height="16"
@@ -122,18 +125,18 @@ export function PixKeysCard({ keys }: PixKeysCardProps) {
                       strokeLinejoin="round"
                     />
                   </svg>
-                </button>
-              </div>
+                </span>
+              </Link>
             ))}
           </div>
 
-          <button
-            onClick={() => router.push('/keys/new')}
+          <Link
+            to="/keys/new"
             className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-purple-700 text-white
               rounded-lg hover:bg-purple-800 transition-colors font-medium text-sm"
           >
             + Cadastrar nova chave
-          </button>
+          </Link>
         </>
       )}
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowLineDown, ArrowLineUp } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
 import type { PixExtractItemResponse } from '../types/extrato.types';
 
 interface ExtratoTransactionItemProps {
@@ -13,6 +14,7 @@ function formatBRL(value: number): string {
 
 function formatDateTime(isoString: string): { date: string; time: string } {
   const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return { date: 'Data indisponível', time: '' };
   const now = new Date();
 
   const isToday =
@@ -32,9 +34,10 @@ function formatDateTime(isoString: string): { date: string; time: string } {
 export function ExtratoTransactionItem({ transaction }: ExtratoTransactionItemProps) {
   const isCredit = transaction.tipo === 'ENTRADA';
   const { date, time } = formatDateTime(transaction.dataHora);
+  const description = transaction.descricao?.trim() || (isCredit ? 'Pix recebido' : 'Pix enviado');
 
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-bg-input px-4 py-3">
+    <Link to={`/extrato/${transaction.idTransacao}`} className="flex items-center gap-3 rounded-xl bg-bg-input px-4 py-3 hover:bg-bg-input-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-element">
       {/* Ícone */}
       <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full
         ${isCredit ? 'text-brand-element' : 'text-text-negative'}`}>
@@ -46,13 +49,13 @@ export function ExtratoTransactionItem({ transaction }: ExtratoTransactionItemPr
       {/* Descrição */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-text truncate">
-          {transaction.descricao ?? (isCredit ? 'Pix recebido' : 'Pix enviado')}
+          {transaction.nomeContraparte?.trim() || description}
         </p>
         <p className="text-xs text-text-secondary truncate">
-          {transaction.contaContraparteId
-            ? transaction.contaContraparteId.slice(0, 8) + '...'
-            : '—'}
+          {transaction.nomeContraparte?.trim() ? description : 'Nome da contraparte indisponível'}
         </p>
+        {transaction.transacaoEstornada && <p className="text-xs text-text-warning">Estornado</p>}
+        {transaction.estorno && <p className="text-xs text-text-secondary">Estorno Pix</p>}
         {transaction.location && (
           <p className="mt-1 text-[10px] text-text-secondary">
             Localização: {transaction.location.latitude.toFixed(5)}, {transaction.location.longitude.toFixed(5)}
@@ -68,9 +71,9 @@ export function ExtratoTransactionItem({ transaction }: ExtratoTransactionItemPr
           {formatBRL(transaction.valor)}
         </p>
         <p className="text-xs text-text-secondary">
-          {date}, {time}
+          {[date, time].filter(Boolean).join(', ')}
         </p>
       </div>
-    </div>
+    </Link>
   );
 }

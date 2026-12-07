@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -32,6 +33,7 @@ import com.gc.sistem_pix.account.enums.AccountStatus;
 import com.gc.sistem_pix.account.exception.AccountBlockedException;
 import com.gc.sistem_pix.account.repository.AccountRepository;
 import com.gc.sistem_pix.activity.service.UserActivityEventService;
+import com.gc.sistem_pix.dispute.repository.DisputeRepository;
 import com.gc.sistem_pix.pix.dto.PixTransactionRequest;
 import com.gc.sistem_pix.pix.dto.PixTransactionResponse;
 import com.gc.sistem_pix.pix.dto.PixLocationDTO;
@@ -68,6 +70,9 @@ class PixTransactionServiceTest {
 
     @Mock
     private UserActivityEventService activityEvents;
+
+    @Mock
+    private DisputeRepository disputes;
 
     @InjectMocks
     private PixTransactionService pixTransactionService;
@@ -209,6 +214,49 @@ class PixTransactionServiceTest {
 
         assertEquals(location.getLatitude(), response.transacoes().get(0).location().latitude());
         assertEquals(location.getLongitude(), response.transacoes().get(0).location().longitude());
+    }
+
+    @Test
+    void extratoUsaNomeDaContaComoFallbackParaPixAntigo() {
+        UserModel user = UserModel.builder().id(UUID.randomUUID()).build();
+        UUID accountId = UUID.randomUUID();
+        UUID otherAccount = UUID.randomUUID();
+        PixTransaction outgoing = PixTransaction.builder()
+                .contaOrigemId(accountId).contaDestinoId(otherAccount)
+                .valor(BigDecimal.TEN).transacaoEstornada(true).build();
+        PixTransaction incoming = PixTransaction.builder()
+                .contaOrigemId(otherAccount).contaDestinoId(accountId)
+                .nomeRemetente("Nome registrado no Pix").valor(BigDecimal.ONE).build();
+        AccountRepository.AccountName name = mock(AccountRepository.AccountName.class);
+        when(name.getAccountId()).thenReturn(otherAccount);
+        when(name.getName()).thenReturn("Nome da conta");
+        when(accountRepository.findAccountNames(java.util.Set.of(otherAccount))).thenReturn(List.of(name));
+        when(accountRepository.findByUserId(user.getId())).thenReturn(Optional.of(AccountModel.builder().id(accountId).build()));
+        when(pixTransactionRepository.findAllByContaIdAndPeriodo(eq(accountId), any(), any()))
+                .thenReturn(List.of(outgoing, incoming));
+
+        var items = pixTransactionService.gerarExtrato(user, null, null).transacoes();
+
+        assertEquals("Nome da conta", items.get(0).nomeContraparte());
+        assertTrue(items.get(0).transacaoEstornada());
+        assertEquals("Nome registrado no Pix", items.get(1).nomeContraparte());
+    }
+
+    @Test
+    void detalhePermiteAbrirDisputaSoParaEmissorDaTransferencia() {
+        UserModel sender = UserModel.builder().id(UUID.randomUUID()).build();
+        UserModel recipient = UserModel.builder().id(UUID.randomUUID()).build();
+        PixTransaction transaction = PixTransaction.builder().idTransacao(UUID.randomUUID())
+                .contaOrigemId(UUID.randomUUID()).contaDestinoId(UUID.randomUUID())
+                .nomeRemetente("Remetente").nomeDestinatario("Destino").dataHora(LocalDateTime.now())
+                .valor(BigDecimal.TEN).build();
+        when(pixTransactionRepository.findById(transaction.getIdTransacao())).thenReturn(Optional.of(transaction));
+        when(disputes.findByTransacaoIdTransacao(transaction.getIdTransacao())).thenReturn(Optional.empty());
+        when(accountRepository.findAccountIdByUserId(sender.getId())).thenReturn(Optional.of(transaction.getContaOrigemId()));
+        when(accountRepository.findAccountIdByUserId(recipient.getId())).thenReturn(Optional.of(transaction.getContaDestinoId()));
+
+        assertTrue(pixTransactionService.findById(transaction.getIdTransacao(), sender).podeAbrirDisputa());
+        assertEquals(false, pixTransactionService.findById(transaction.getIdTransacao(), recipient).podeAbrirDisputa());
     }
 
     @Test

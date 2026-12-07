@@ -81,6 +81,13 @@ public class PixTransaction {
     @Builder.Default
     @Column(name = "transacao_estornada", nullable = false)
     private boolean transacaoEstornada = false;
+
+    @Column(name = "disputa_estorno_id", updatable = false)
+    private UUID disputaEstornoId;
+
+    public LocalDateTime disputeDeadline() {
+        return dataHora.plusDays(3);
+    }
     // @Builder.Default
     // @Column(name = "transacao_agendada", nullable = false)
     // private boolean transacaoAgendada = false;

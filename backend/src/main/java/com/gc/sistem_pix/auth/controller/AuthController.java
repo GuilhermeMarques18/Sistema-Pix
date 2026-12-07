@@ -2,6 +2,8 @@ package com.gc.sistem_pix.auth.controller;
 
 import com.gc.sistem_pix.auth.dto.LoginRequestDTO;
 import com.gc.sistem_pix.auth.dto.LoginResponseDTO;
+import com.gc.sistem_pix.auth.dto.PasswordRequests;
+import com.gc.sistem_pix.auth.service.PasswordService;
 import com.gc.sistem_pix.auth.service.TokenService;
 import com.gc.sistem_pix.activity.service.UserActivityEventService;
 import com.gc.sistem_pix.user.entity.UserModel;
@@ -16,6 +18,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,6 +33,7 @@ public class AuthController {
     private final TokenService tokenService;
     private final UserRepository users;
     private final UserActivityEventService activityEvents;
+    private final PasswordService passwords;
 
     @PostMapping("/login")
     @Operation(summary = "Realiza login", description = "Autentica um usuário e retorna um token JWT.", tags = {"Autenticação"})
@@ -52,5 +56,23 @@ public class AuthController {
         activityEvents.recordLogin(user, true);
 
         return ResponseEntity.ok(new LoginResponseDTO(token));
+    }
+
+    @PostMapping("/password/recover")
+    public ResponseEntity<Void> recoverPassword(@Valid @RequestBody PasswordRequests.Recovery request) {
+        passwords.requestRecovery(request);
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordRequests.Reset request) {
+        passwords.reset(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/change")
+    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal UserModel user, @Valid @RequestBody PasswordRequests.Change request) {
+        passwords.change(user.getId(), user.getCredentialsVersion(), request);
+        return ResponseEntity.noContent().build();
     }
 }

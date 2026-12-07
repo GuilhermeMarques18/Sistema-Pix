@@ -1,185 +1,84 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Check, X, Clock } from '@phosphor-icons/react';
-import { extratoService } from '../services/extrato.service';
-import type { PixExtractItemResponse } from '../types/extrato.types';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft } from '@phosphor-icons/react';
+import { useSession } from '@/app/core/auth/SessionProvider';
+import { OpenDisputeModal } from '@/app/features/disputes/components/OpenDisputeModal';
+import { Button } from '@/app/shared/components/ui/button';
 import { getApiErrorMessage } from '@/app/shared/lib/apiError';
+import type { PixTransactionResponse } from '@/app/shared/types/api.types';
+import { PixReceiptDetails } from '../components/PixReceiptDetails';
+import { extratoService } from '../services/extrato.service';
 
 export function TransactionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [transaction, setTransaction] = useState<PixExtractItemResponse | null>(null);
+  const { account, reload } = useSession();
+  const [transaction, setTransaction] = useState<PixTransactionResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [disputeOpen, setDisputeOpen] = useState(false);
 
   useEffect(() => {
-    async function loadTransaction() {
-      if (!id) return;
-      
-      try {
-        setIsLoading(true);
-        // Por enquanto vamos buscar todas e filtrar
-        // Idealmente o backend teria um endpoint GET /api/pix/transactions/:id
-        const transactions = await extratoService.getMyTransactions('30');
-        const found = transactions.find(t => t.idTransacao === id);
-        
-        if (found) {
-          setTransaction(found);
-        } else {
-          setError('Transação não encontrada');
-        }
-      } catch (err) {
-        setError(getApiErrorMessage(err, 'Erro ao carregar detalhes da transação'));
-      } finally {
-        setIsLoading(false);
-      }
-    }
+    if (!id) return;
+    let current = true;
+    setTransaction(null);
+    setError(null);
+    setDisputeOpen(false);
+    setIsLoading(true);
 
-    void loadTransaction();
+    extratoService.getTransaction(id)
+      .then((result) => { if (current) setTransaction(result); })
+      .catch((err) => { if (current) setError(getApiErrorMessage(err, 'Não foi possível carregar o comprovante.')); })
+      .finally(() => { if (current) setIsLoading(false); });
+
+    return () => { current = false; };
   }, [id]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
-        <p className="text-text-secondary">Carregando...</p>
-      </div>
-    );
-  }
-
-  if (error || !transaction) {
-    return (
-      <div className="min-h-screen bg-bg p-6">
-        <div className="max-w-2xl mx-auto">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-text-secondary hover:text-text mb-6"
-          >
-            <ArrowLeft size={20} />
-            <span>Voltar</span>
-          </button>
-          <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-            <X size={48} className="text-red-600 mx-auto mb-3" />
-            <p className="text-red-800">{error || 'Transação não encontrada'}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const isCredit = transaction.tipo === 'ENTRADA';
-  // Transações no extrato são sempre concluídas
-  const status = 'CONCLUIDA';
-  const statusColor = 'text-green-600 bg-green-50 border-green-200';
-  const statusIcon = <Check size={20} weight="bold" />;
+  const status = transaction?.transacaoEstornada ? 'Estornado' : transaction?.estorno ? 'Estorno Pix' : 'Concluído';
+  const direction = transaction?.contaOrigemId === account?.id ? 'Pix enviado' :
+    transaction?.contaDestinoId === account?.id ? 'Pix recebido' : 'Transação Pix';
 
   return (
-    <div className="min-h-screen bg-bg">
-      <div className="max-w-2xl mx-auto p-6">
-        {/* Header */}
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-text-secondary hover:text-text mb-6 transition-colors"
-        >
-          <ArrowLeft size={20} />
-          <span className="font-medium">Voltar</span>
-        </button>
+    <section className="mx-auto flex max-w-xl flex-col gap-5 p-6">
+      <Link to="/extrato" className="inline-flex w-fit items-center gap-2 text-sm text-text-secondary hover:text-text">
+        <ArrowLeft size={20} /> Voltar ao extrato
+      </Link>
 
-        {/* Card Principal */}
-        <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
-          {/* Header do Card - Valor e Tipo */}
-          <div className={`p-8 text-center ${isCredit ? 'bg-gradient-to-br from-green-500 to-green-600' : 'bg-gradient-to-br from-purple-700 to-purple-900'}`}>
-            <div className="flex justify-center mb-4">
-              <div className="bg-white/20 rounded-full p-4">
-                {isCredit ? (
-                  <ArrowDownLeft size={32} weight="bold" className="text-white" />
-                ) : (
-                  <ArrowUpRight size={32} weight="bold" className="text-white" />
-                )}
-              </div>
-            </div>
-            <p className="text-white/90 text-sm mb-2">
-              {isCredit ? 'Você recebeu' : 'Você enviou'}
-            </p>
-            <p className="text-4xl font-bold text-white mb-2">
+      {id && isLoading && <p role="status" className="text-sm text-text-secondary">Carregando comprovante...</p>}
+      {(!id || (!isLoading && !transaction)) && (
+        <p role="alert" className="text-sm text-text-negative">{error || 'Transação não encontrada.'}</p>
+      )}
+
+      {transaction && (
+        <>
+          <header className="flex flex-col gap-2 rounded-xl bg-bg-input p-4">
+            <h1 className="text-xl font-semibold text-text">{direction}</h1>
+            <p className="text-2xl font-bold text-text">
               {transaction.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </p>
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${statusColor}`}>
-              {statusIcon}
-              <span className="font-medium text-sm">{status}</span>
-            </div>
-          </div>
+            <p className={`text-sm ${transaction.transacaoEstornada ? 'text-text-warning' : 'text-text-secondary'}`}>{status}</p>
+          </header>
 
-          {/* Detalhes */}
-          <div className="p-6 space-y-4">
-            {/* Para/De */}
-            <div className="flex justify-between items-start">
-              <span className="text-sm text-text-secondary">{isCredit ? 'De' : 'Para'}</span>
-              <div className="text-right">
-                <p className="text-sm font-semibold text-text">Conta PIX</p>
-                <p className="text-xs text-text-secondary mt-0.5">
-                  {transaction.contaContraparteId.substring(0, 8)}...
-                </p>
-              </div>
-            </div>
+          <PixReceiptDetails transaction={transaction} />
 
-            <div className="border-t border-border"></div>
-
-            {/* Data e Hora */}
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-text-secondary">Data e hora</span>
-              <span className="text-sm font-medium text-text">
-                {new Date(transaction.dataHora).toLocaleString('pt-BR', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </span>
-            </div>
-
-            {/* ID da Transação */}
-            <div className="flex justify-between items-start">
-              <span className="text-sm text-text-secondary">ID da transação</span>
-              <div className="text-right max-w-[200px]">
-                <p className="text-xs font-mono text-text break-all">{transaction.idTransacao}</p>
-              </div>
-            </div>
-
-            {/* Descrição */}
-            {transaction.descricao && (
-              <>
-                <div className="border-t border-border"></div>
-                <div className="flex justify-between items-start">
-                  <span className="text-sm text-text-secondary">Descrição</span>
-                  <p className="text-sm text-text text-right max-w-[200px]">{transaction.descricao}</p>
-                </div>
-              </>
-            )}
-
-            {/* Tipo */}
-            <div className="border-t border-border"></div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-text-secondary">Tipo de transação</span>
-              <span className="text-sm font-medium text-text">
-                {isCredit ? 'PIX recebido' : 'PIX enviado'}
-              </span>
-            </div>
-          </div>
-
-          {/* Rodapé - Ações */}
-          <div className="p-6 bg-bg-input border-t border-border">
-            <button
-              onClick={() => navigate('/disputas')}
-              className="w-full text-center text-sm text-purple-700 hover:text-purple-800 font-medium"
-            >
-              Precisa de ajuda com esta transação?
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+          {transaction.idDisputa && <Button asChild variant="outline"><Link to="/disputas">Acompanhar disputa</Link></Button>}
+          {transaction.podeAbrirDisputa && <Button onClick={() => setDisputeOpen(true)}>Abrir disputa</Button>}
+          {disputeOpen && transaction.podeAbrirDisputa && (
+            <OpenDisputeModal
+              transactionId={transaction.idTransacao}
+              valor={transaction.valor}
+              onClose={() => setDisputeOpen(false)}
+              onSuccess={() => {
+                setDisputeOpen(false);
+                void reload();
+                navigate('/disputas');
+              }}
+            />
+          )}
+        </>
+      )}
+    </section>
   );
 }

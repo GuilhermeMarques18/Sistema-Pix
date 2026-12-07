@@ -21,6 +21,13 @@ public class EmailService {
     @Value("${spring.mail.username:}")
     private String remetente;
 
+    @Value("${spring.mail.password:}")
+    private String smtpPassword;
+
+    public boolean isConfigured() {
+        return remetente != null && !remetente.isBlank() && smtpPassword != null && !smtpPassword.isBlank();
+    }
+
     @Async
     public void sendNotification(String para, String assunto, String texto) {
         if (para == null || para.isBlank()) {

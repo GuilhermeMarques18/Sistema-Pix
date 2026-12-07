@@ -1,7 +1,7 @@
 /** Contratos HTTP do backend. Tipos visuais permanecem nos adaptadores das features. */
 export type UserRole = 'USER' | 'ADMIN' | 'OWNER';
 export type PersonType = 'FISICA' | 'JURIDICA';
-export type NotificationChannel = 'EMAIL' | 'SMS';
+export type NotificationChannel = 'EMAIL';
 
 export interface UserProfile {
   id: string;
@@ -70,6 +70,10 @@ export interface PixTransactionResponse {
   nomeRemetente: string | null;
   nomeDestinatario: string | null;
   documentoDestinatarioMascarado: string | null;
+  transacaoEstornada?: boolean;
+  estorno?: boolean;
+  idDisputa?: string | null;
+  podeAbrirDisputa?: boolean;
   location?: PixLocation | null;
 }
 
@@ -97,6 +101,9 @@ export interface PixExtractItemResponse {
   valor: number;
   descricao: string | null;
   contaContraparteId: string;
+  nomeContraparte?: string | null;
+  transacaoEstornada?: boolean;
+  estorno?: boolean;
   location?: PixLocation | null;
 }
 

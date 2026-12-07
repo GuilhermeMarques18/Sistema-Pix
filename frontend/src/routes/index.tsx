@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireSession } from '@/app/core/auth/RequireSession';
 import { LoginPage } from '@/app/features/auth';
+import { PasswordPage } from '@/app/features/auth/pages/PasswordPage';
 import { DashboardPage } from '@/app/features/dashboard';
 import { ExtratoPage } from '@/app/features/extrato';
 import { TransactionDetailPage } from '@/app/features/extrato/pages/TransactionDetailPage';
@@ -28,6 +29,7 @@ export function AppRoutes() {
 
       {/* Auth — sem layout */}
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/recuperar-senha" element={<PasswordPage recovery />} />
       <Route path="/register" element={<RegisterPage />} />
 
       {/* Conta pendente de aprovação */}
@@ -50,6 +52,7 @@ export function AppRoutes() {
             <Route path=":id/edit" element={<EditKeyPage />} />
           </Route>
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/senha" element={<PasswordPage />} />
           <Route path="/ajustes" element={<AjustesPage />} />
 
           {/* Painel admin — protegido por role ADMIN/OWNER */}

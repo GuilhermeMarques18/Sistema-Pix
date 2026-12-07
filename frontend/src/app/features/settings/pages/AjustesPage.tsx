@@ -126,7 +126,7 @@ export function AjustesPage() {
         {/* RF25 — canal de notificação */}
         <div className="flex flex-col gap-3">
           <h2 className="text-sm font-medium text-text">Notificações de PIX</h2>
-          <p className="text-xs text-text-secondary">Escolha por onde quer ser avisado.</p>
+          <p className="text-xs text-text-secondary">Receba por e-mail os avisos de Pix enviados e recebidos.</p>
           <div className="flex gap-2">
             <Button
               className="flex-1"
@@ -135,14 +135,6 @@ export function AjustesPage() {
               onClick={() => handleChannel('EMAIL')}
             >
               E-mail
-            </Button>
-            <Button
-              className="flex-1"
-              variant={channel === 'SMS' ? 'default' : 'outline'}
-              disabled={isSavingChannel}
-              onClick={() => handleChannel('SMS')}
-            >
-              SMS
             </Button>
           </div>
           {channelMessage && (

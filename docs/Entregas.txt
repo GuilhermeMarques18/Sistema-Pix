@@ -32,7 +32,7 @@ Primeira Entrega: Pix 1
   • Definir Limite de Transações Diárias
   • Desbloquear Chave PIX Suspensa
   • Alterar Chave PIX Associada
-  • Habilitar Notificação por SMS ou Email
+  • Habilitar notificação por e-mail
   • Integrar chaves PIX com Contatos do Usuário
   • Estorno de Valores de Transações Indevidas
   • Consulta de Histórico de Logins e Atividades
@@ -128,7 +128,7 @@ Primeira Entrega: Pix 1
   - limite diário;
   - desbloqueio de chave;
   - alteração de chave;
-  - notificações por SMS/e-mail;
+  - notificações por e-mail;
   - contatos;
   - estorno;
   - histórico de login;

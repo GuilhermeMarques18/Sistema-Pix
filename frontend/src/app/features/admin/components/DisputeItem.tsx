@@ -12,7 +12,7 @@ interface DisputeItemProps {
     justificativaRecebedor?: string | null;
   };
   isLoading: boolean;
-  onJudge: (id: string, approved: boolean, justification: string) => void;
+  onJudge: (id: string, approved: boolean, justification: string) => Promise<boolean>; // eslint-disable-line no-unused-vars
 }
 
 function formatDate(dateStr: string) {
@@ -27,7 +27,7 @@ export function DisputeItem({ dispute, isLoading, onJudge }: DisputeItemProps) {
   const [showJudge, setShowJudge] = useState(false);
   const [justificativa, setJustificativa] = useState('');
   
-  const needsJudgment = dispute.status === 'CONTESTADA';
+  const needsJudgment = dispute.status === 'ABERTA' || dispute.status === 'CONTESTADA';
 
   return (
     <div key={dispute.idDisputa} className="rounded-xl bg-bg-input p-4 flex flex-col gap-3">
@@ -71,7 +71,7 @@ export function DisputeItem({ dispute, isLoading, onJudge }: DisputeItemProps) {
         </button>
       )}
 
-      {showJudge && (
+      {needsJudgment && showJudge && (
         <div className="flex flex-col gap-2">
           <textarea
             value={justificativa}
@@ -85,9 +85,8 @@ export function DisputeItem({ dispute, isLoading, onJudge }: DisputeItemProps) {
           <div className="flex gap-2">
             <button
               disabled={isLoading}
-              onClick={() => { 
-                onJudge(dispute.idDisputa, true, justificativa);
-                setShowJudge(false);
+              onClick={async () => {
+                if (await onJudge(dispute.idDisputa, true, justificativa.trim())) setShowJudge(false);
               }}
               className="flex-1 rounded-lg bg-brand-element px-3 py-2 text-sm font-semibold text-white
                 hover:bg-brand-logo transition-colors disabled:opacity-50"
@@ -96,9 +95,8 @@ export function DisputeItem({ dispute, isLoading, onJudge }: DisputeItemProps) {
             </button>
             <button
               disabled={isLoading}
-              onClick={() => { 
-                onJudge(dispute.idDisputa, false, justificativa);
-                setShowJudge(false);
+              onClick={async () => {
+                if (await onJudge(dispute.idDisputa, false, justificativa.trim())) setShowJudge(false);
               }}
               className="flex-1 rounded-lg border border-text-negative/40 px-3 py-2 text-sm font-medium
                 text-text-negative hover:bg-text-negative/10 transition-colors disabled:opacity-50"

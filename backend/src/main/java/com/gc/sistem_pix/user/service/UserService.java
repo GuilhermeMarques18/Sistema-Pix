@@ -100,7 +100,7 @@ public class UserService {
     public UserResponseDTO update(UUID userId, UserUpdateDTO dto) {
         validateUpdateRequest(dto);
 
-        UserModel user = userRepository.findById(userId)
+        UserModel user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado"));
 
         if (dto.name() != null) {
@@ -113,6 +113,8 @@ public class UserService {
             }
 
             user.setEmail(dto.email());
+            user.setPasswordResetDigest(null);
+            user.setPasswordResetExpiresAt(null);
         }
 
         if (dto.telefone() != null && !dto.telefone().equals(user.getTelefone())) {
@@ -157,7 +159,7 @@ public class UserService {
 
     @Transactional
     public void remover(UUID id) {
-        UserModel user = userRepository.findById(id)
+        UserModel user = userRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + id));
 
         user.setAtivo(false);
@@ -195,7 +197,7 @@ public class UserService {
             throw new IllegalArgumentException("O papel (role) é obrigatório");
         }
 
-        UserModel user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + userId));
+        UserModel user = userRepository.findByIdForUpdate(userId).orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + userId));
 
         if (user.getRole() == UserRole.OWNER) {
             throw new IllegalArgumentException("Não é permitido alterar o papel do usuário OWNER");

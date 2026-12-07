@@ -6,4 +6,5 @@ import com.gc.sistem_pix.pix.enums.PixKeyType;
 public record PixTransactionResponse(UUID idTransacao, UUID contaOrigemId, UUID contaDestinoId,
         String descricao, BigDecimal valor, LocalDateTime dataHora, String chavePix, PixKeyType tipoChave,
         String nomeRemetente, String nomeDestinatario, String documentoDestinatarioMascarado,
-        PixLocationResponse location) {}
+        PixLocationResponse location, boolean transacaoEstornada, boolean estorno, UUID idDisputa,
+        boolean podeAbrirDisputa) {}
