@@ -90,7 +90,7 @@ export function LoginPage() {
                 autoComplete="email"
                 placeholder="seu@email.com"
                 className="h-12 w-full rounded-xl border-0 bg-bg-input text-base
-                             text-white placeholder:text-text-secondary
+                             text-text placeholder:text-text-secondary
                              focus:outline-none focus:ring-1 focus:ring-brand-logo"
                 {...register('email')}
               />
@@ -111,7 +111,7 @@ export function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   className="h-12 w-full rounded-xl border-0 bg-bg-input pr-12 text-base
-                               text-white placeholder:text-text-secondary
+                               text-text placeholder:text-text-secondary
                                focus:outline-none focus:ring-1 focus:ring-brand-logo"
                   {...register('password')}
                 />
