@@ -23,7 +23,7 @@ function InfoRow({ label, value }: InfoRowProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-xs text-text-secondary">{label}</span>
-      <span className="text-sm text-text">{value}</span>
+      <span className="break-all text-sm text-text">{value}</span>
     </div>
   );
 }
@@ -53,9 +53,8 @@ export function StepConfirmarDados({
           <p className="text-base font-semibold text-text">{flowData.recipientName}</p>
           <div className="h-px bg-border" />
           <InfoRow label="Chave PIX" value={flowData.chavePix} />
-          <InfoRow label="CPF" value={flowData.recipientCpf} />
-          <InfoRow label="Agência" value={flowData.recipientAgencia} />
-          <InfoRow label="Conta" value={flowData.recipientAccount} />
+          {flowData.recipientDocument && <InfoRow label="CPF/CNPJ" value={flowData.recipientDocument} />}
+          <InfoRow label="ID da conta de destino" value={flowData.contaDestinoId} />
         </div>
 
         {flowData.descricao && (
@@ -63,6 +62,10 @@ export function StepConfirmarDados({
             <InfoRow label="Descrição" value={flowData.descricao} />
           </div>
         )}
+        {flowData.scheduledAt && <div className="rounded-xl bg-bg-input p-4">
+          <InfoRow label="Agendado para" value={new Date(flowData.scheduledAt).toLocaleString('pt-BR')} />
+          <p className="mt-2 text-xs text-text-secondary">O valor não será debitado agora.</p>
+        </div>}
       </div>
 
       {/* Aviso + botão */}

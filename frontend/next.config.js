@@ -1,10 +1,23 @@
 /** @type {import('next').NextConfig} */
+const apiProxyTarget = (process.env.API_PROXY_TARGET || 'http://localhost:18080').replace(/\/+$/, '');
+
 const nextConfig = {
-  // SPA mode — all routing handled by React Router
-  output: 'export',
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   trailingSlash: true,
   images: {
     unoptimized: true,
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${apiProxyTarget}/api/:path*`,
+      },
+      {
+        source: '/accounts/:path*',
+        destination: `${apiProxyTarget}/accounts/:path*`,
+      },
+    ];
   },
 };
 

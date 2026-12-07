@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: pix-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["backend:18080"]

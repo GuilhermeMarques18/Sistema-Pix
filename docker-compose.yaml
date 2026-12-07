@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:15432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -39,12 +39,45 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
     ports:
-      - "3000:3000"
+      - "18080:18080"
+    networks:
+      - sistem-pix-net
+
+  prometheus:
+    image: prom/prometheus:v3.13.5
+    container_name: sistem-pix-prometheus
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:19090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - sistem-pix-net
+
+  grafana:
+    image: grafana/grafana:13.3.1
+    container_name: sistem-pix-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "13030:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
     networks:
       - sistem-pix-net
 
 volumes:
   postgres_data:
+  prometheus_data:
+  grafana_data:
 
 networks:
   sistem-pix-net:

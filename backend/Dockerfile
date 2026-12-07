@@ -5,7 +5,7 @@ COPY pom.xml .
 RUN mvn dependency:go-offline -B || true
 
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN mvn clean package -Dmaven.test.skip=true
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
@@ -15,6 +15,6 @@ USER spring:spring
 
 COPY --from=builder /app/target/*.jar app.jar
 
-EXPOSE 3000
+EXPOSE 18080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
