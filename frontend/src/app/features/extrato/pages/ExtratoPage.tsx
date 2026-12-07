@@ -10,13 +10,13 @@ import {
 import { SendPixFlow } from '../pix-send';
 
 export function ExtratoPage() {
-  const { filteredTransactions, account, isLoading, error, period, setPeriod, reload } = useExtrato();
+  const { filteredTransactions, account, isLoading, error, period, from, until, direction, setPeriod, setDirection, selectDate, reload } = useExtrato();
   const [sendPixOpen, setSendPixOpen] = useState(false);
 
   return (
     <>
       {/* Saldo + botão Pix */}
-      {account && !isLoading && !error && (
+      {account && (
         <ExtratoBalanceHeader
           balance={account.balance}
           onPixClick={() => setSendPixOpen(true)}
@@ -27,11 +27,12 @@ export function ExtratoPage() {
       <div className="mx-4 my-3 h-px bg-bg-input" />
 
       {/* Filtro de período */}
-      <ExtratoPeriodFilter period={period} onChange={setPeriod} />
+      <ExtratoPeriodFilter period={period} from={from} until={until} direction={direction} onChange={setPeriod}
+        onFromChange={(date) => selectDate('from', date)} onUntilChange={(date) => selectDate('until', date)} onDirectionChange={setDirection} />
 
       {/* Erro global */}
       {error && (
-        <p className="mx-4 mb-4 text-xs text-text-negative">{error}</p>
+        <p role="alert" className="mx-4 mb-4 text-xs text-text-negative">{error}</p>
       )}
 
       {/* Lista de transações */}

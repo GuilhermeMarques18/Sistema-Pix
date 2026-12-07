@@ -14,8 +14,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.gc.sistem_pix.user.repository.UserRepository;
 
 import java.io.IOException;
-import java.util.UUID;
-
 @Component
 @RequiredArgsConstructor
 public class SecurityFilter extends OncePerRequestFilter {
@@ -30,10 +28,10 @@ public class SecurityFilter extends OncePerRequestFilter {
         String token = extractToken(request);
 
         if (token != null) {
-            UUID userId = tokenService.validateTokenAndGetUserId(token);
-            if (userId != null) {
-                UserModel user = userRepository.findById(userId).orElse(null);
-                if (user != null && user.isEnabled()) {
+            var identity = tokenService.validateToken(token);
+            if (identity != null) {
+                UserModel user = userRepository.findById(identity.userId()).orElse(null);
+                if (user != null && user.isEnabled() && user.getCredentialsVersion() == identity.credentialsVersion()) {
                     var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }

@@ -27,7 +27,7 @@ export function QuickActions({ onRefresh, blocked }: QuickActionsProps) {
 
   const actions = [
     { icon: ArrowLineDown, label: 'Receber', onClick: () => navigate('/receive'), disabled: false },
-    { icon: ArrowLineUp, label: 'Enviar', onClick: () => { setScheduled(false); setSendPixOpen(true); }, disabled: blocked },
+    { icon: ArrowLineUp, label: 'Fazer Pix', onClick: () => { setScheduled(false); setSendPixOpen(true); }, disabled: blocked },
     { icon: CalendarBlank, label: 'Agendar', onClick: () => { setScheduled(true); setSendPixOpen(true); }, disabled: blocked },
     { icon: ListBullets,   label: 'Extrato', onClick: () => navigate('/extrato') },
   ];

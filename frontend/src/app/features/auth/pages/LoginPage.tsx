@@ -3,17 +3,18 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { passwordLoginSchema, type PasswordLoginFormData } from '../schemas/passwordLogin.schema';
 import { useLogin } from '../hooks/useLogin';
-import { Button, Input, Label, PixIcon } from '@/app/shared/components/ui';
+import { Button, Input, Label } from '@/app/shared/components/ui';
 
 /**
  * Tela de login por senha — mobile-first.
  */
 export function LoginPage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { login, isLoading, error } = useLogin();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -63,6 +64,8 @@ export function LoginPage() {
           >
             Para fazer transferências
           </h2>
+
+          {state?.passwordUpdated && <p role="status" className="mb-4 text-sm text-text-success">Senha atualizada. Entre com a nova senha.</p>}
         </div>
 
         {/* ── Card inferior de senha ── */}
@@ -141,7 +144,7 @@ export function LoginPage() {
                 type="button"
                 className="flex items-center gap-0.5 text-sm text-brand-element
                              transition-colors hover:underline active:scale-95"
-                onClick={() => { /* TODO: navegar para recuperação de senha */ }}
+                onClick={() => navigate('/recuperar-senha')}
               >
                 Esqueceu sua senha?
                 <span aria-hidden="true" className="ml-0.5 text-brand-element">›</span>

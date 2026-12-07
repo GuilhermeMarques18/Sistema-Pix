@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useSession } from '@/app/core/auth/SessionProvider';
 import { CheckCircle, LockKey, Users, ArrowsClockwise, ShieldStar, ArrowsLeftRight, Scales } from '@phosphor-icons/react';
 import { useAdminAccounts } from '../hooks/useAdminAccounts';
 import { useAdminUsers } from '../hooks/useAdminUsers';
@@ -37,6 +38,7 @@ function StatusBadge({ status }: { status: AdminAccount['status'] }) {
 }
 
 export function AdminPage() {
+  const { user: sessionUser } = useSession();
   const [activeTab, setActiveTab] = useState<Tab>('pendentes');
   const {
     pending,
@@ -68,6 +70,7 @@ export function AdminPage() {
 
   const {
     disputes,
+    pendingCount: pendingDisputes,
     isLoading: loadingDisputes,
     error: errorDisputes,
     actionLoadingId: disputeActionId,
@@ -83,7 +86,7 @@ export function AdminPage() {
     { id: 'contas', label: 'Contas', count: accounts.length },
     { id: 'usuarios', label: 'Usuários', count: users.length },
     { id: 'transacoes', label: 'Transações', count: transactions.length },
-    { id: 'disputas', label: 'Disputas', count: disputes.filter(d => d.status === 'ABERTA' || d.status === 'CONTESTADA').length },
+    { id: 'disputas', label: 'Disputas', count: pendingDisputes },
   ];
 
   return (
@@ -280,7 +283,7 @@ export function AdminPage() {
                   >
                     {user.role}
                   </span>
-                  {user.role !== 'OWNER' && (
+                  {sessionUser?.role === 'OWNER' && user.role !== 'OWNER' && (
                     <select
                       value={user.role}
                       disabled={userActionId === user.id}
@@ -379,7 +382,7 @@ export function AdminPage() {
                 <p className="text-sm text-text-negative">{disputeActionError}</p>
               </div>
             )}
-            {!loadingDisputes && disputes.length === 0 && (
+            {!loadingDisputes && !errorDisputes && disputes.length === 0 && (
               <div className="flex flex-col items-center py-16 gap-3">
                 <Scales size={48} className="text-text-secondary" weight="thin" />
                 <p className="text-text font-medium">Nenhuma disputa encontrada</p>

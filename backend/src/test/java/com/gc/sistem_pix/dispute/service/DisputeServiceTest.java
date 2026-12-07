@@ -115,7 +115,7 @@ class DisputeServiceTest {
         contaDestino.credit(new BigDecimal("1000.00"));
         CreateDisputeRequest request = new CreateDisputeRequest(transacao.getIdTransacao(), "Enviei para chave errada");
 
-        when(pixTransactionRepository.findById(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
+        when(pixTransactionRepository.findByIdForUpdate(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
         when(accountRepository.findByUserId(userOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.existsByTransacaoIdTransacao(transacao.getIdTransacao())).thenReturn(false);
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
@@ -142,7 +142,7 @@ class DisputeServiceTest {
         transacao.setDataHora(LocalDateTime.now().minusDays(3).minusMinutes(1));
         CreateDisputeRequest request = new CreateDisputeRequest(transacao.getIdTransacao(), "Enviei errado");
 
-        when(pixTransactionRepository.findById(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
+        when(pixTransactionRepository.findByIdForUpdate(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
         when(accountRepository.findByUserId(userOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.existsByTransacaoIdTransacao(transacao.getIdTransacao())).thenReturn(false);
 
@@ -156,7 +156,7 @@ class DisputeServiceTest {
         contaDestino.credit(new BigDecimal("200.00")); // transação é de 500
         CreateDisputeRequest request = new CreateDisputeRequest(transacao.getIdTransacao(), "Enviei errado");
 
-        when(pixTransactionRepository.findById(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
+        when(pixTransactionRepository.findByIdForUpdate(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
         when(accountRepository.findByUserId(userOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.existsByTransacaoIdTransacao(transacao.getIdTransacao())).thenReturn(false);
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
@@ -171,7 +171,7 @@ class DisputeServiceTest {
         CreateDisputeRequest request = new CreateDisputeRequest(transacao.getIdTransacao(), "Tentando abrir");
 
         AccountModel outraConta = AccountModel.builder().id(UUID.randomUUID()).build();
-        when(pixTransactionRepository.findById(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
+        when(pixTransactionRepository.findByIdForUpdate(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
         when(accountRepository.findByUserId(userOrigem.getId())).thenReturn(Optional.of(outraConta));
 
         assertThrows(InvalidDisputeOperationException.class, () ->
@@ -183,7 +183,7 @@ class DisputeServiceTest {
     void deveFalharSeDisputaJaExiste() {
         CreateDisputeRequest request = new CreateDisputeRequest(transacao.getIdTransacao(), "Nova tentativa");
 
-        when(pixTransactionRepository.findById(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
+        when(pixTransactionRepository.findByIdForUpdate(transacao.getIdTransacao())).thenReturn(Optional.of(transacao));
         when(accountRepository.findByUserId(userOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.existsByTransacaoIdTransacao(transacao.getIdTransacao())).thenReturn(true);
 
@@ -206,7 +206,7 @@ class DisputeServiceTest {
                 .status(DisputeStatus.ABERTA)
                 .build();
 
-        when(disputeRepository.findById(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
+        when(disputeRepository.findByIdForUpdate(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
         when(disputeRepository.save(any(DisputeModel.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -233,7 +233,7 @@ class DisputeServiceTest {
                 .status(DisputeStatus.ABERTA)
                 .build();
 
-        when(disputeRepository.findById(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
+        when(disputeRepository.findByIdForUpdate(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
         when(accountRepository.findByIdForUpdate(contaOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.save(any(DisputeModel.class))).thenAnswer(i -> i.getArgument(0));
@@ -262,7 +262,7 @@ class DisputeServiceTest {
 
         ContestDisputeRequest request = new ContestDisputeRequest("O pagamento foi referente ao aluguel acordado");
 
-        when(disputeRepository.findById(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
+        when(disputeRepository.findByIdForUpdate(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
         when(disputeRepository.save(any(DisputeModel.class))).thenAnswer(i -> i.getArgument(0));
 
         DisputeResponseDTO response = disputeService.contestarDisputaPeloRecebedor(
@@ -289,7 +289,7 @@ class DisputeServiceTest {
 
         ResolveDisputeAdminRequest request = new ResolveDisputeAdminRequest(true, "Comprovado erro de digitação da chave");
 
-        when(disputeRepository.findById(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
+        when(disputeRepository.findByIdForUpdate(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
         when(accountRepository.findByIdForUpdate(contaOrigem.getId())).thenReturn(Optional.of(contaOrigem));
         when(disputeRepository.save(any(DisputeModel.class))).thenAnswer(i -> i.getArgument(0));
@@ -320,7 +320,7 @@ class DisputeServiceTest {
 
         ResolveDisputeAdminRequest request = new ResolveDisputeAdminRequest(false, "Serviço comprovadamente entregue");
 
-        when(disputeRepository.findById(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
+        when(disputeRepository.findByIdForUpdate(disputa.getIdDisputa())).thenReturn(Optional.of(disputa));
         when(accountRepository.findByIdForUpdate(contaDestino.getId())).thenReturn(Optional.of(contaDestino));
         when(disputeRepository.save(any(DisputeModel.class))).thenAnswer(i -> i.getArgument(0));
 

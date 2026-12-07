@@ -42,11 +42,6 @@ export function ProfilePage() {
     }
   }
 
-  function handleChangePassword() {
-    // TODO: o backend ainda não possui endpoint de troca de senha.
-    window.alert('Alterar senha ainda não está disponível: falta o endpoint no backend.');
-  }
-
   function handleLogout() {
     authService.logout();
     navigate('/login');
@@ -174,7 +169,7 @@ export function ProfilePage() {
             {feedback && <p className="mt-2 text-xs text-text-negative">{feedback}</p>}
 
             <button
-              onClick={handleChangePassword}
+              onClick={() => navigate('/profile/senha')}
               className="mt-3 block text-xs font-medium text-brand-element hover:underline"
             >
               Alterar Senha &gt;

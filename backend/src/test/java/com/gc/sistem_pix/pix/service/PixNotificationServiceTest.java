@@ -44,7 +44,7 @@ class PixNotificationServiceTest {
 
     @Test
     void naoDeveEnviarEmailQuandoUsuariosNaoOptaramPorEmail() {
-        UserModel sender = user("remetente@example.com", NotificationType.SMS);
+        UserModel sender = user("remetente@example.com", null);
         UserModel recipient = user("destinatario@example.com", null);
 
         pixNotificationService.afterTransferCommit(new PixTransferCompletedEvent(sender, recipient, transaction()));

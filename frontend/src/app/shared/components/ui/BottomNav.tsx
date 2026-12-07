@@ -83,7 +83,7 @@ function PixFillIcon({
   );
 }
 
-import { House, ListBullets, Gear, AddressBook, ClockCounterClockwise } from "@phosphor-icons/react";
+import { House, ListBullets, Gear, AddressBook, ClockCounterClockwise, Scales } from "@phosphor-icons/react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 interface NavItem {
@@ -126,6 +126,11 @@ const navItems: NavItem[] = [
     path: "/ajustes",
     icon: (active) => <Gear size={24} weight={active ? "fill" : "regular"} />,
   },
+  {
+    label: "Disputas",
+    path: "/disputas",
+    icon: (active) => <Scales size={24} weight={active ? "fill" : "regular"} />,
+  },
 ];
 
 export function BottomNav() {
@@ -141,7 +146,7 @@ export function BottomNav() {
         border-t border-bg-input bg-bg z-50"
       aria-label="Navegação principal"
     >
-      <div className="grid grid-cols-6 py-2">
+      <div className="grid grid-cols-7 py-2">
         {navItems.map((item) => {
           const isActive = currentPath === item.path;
           return (

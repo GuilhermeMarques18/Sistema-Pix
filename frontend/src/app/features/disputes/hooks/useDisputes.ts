@@ -33,8 +33,10 @@ export function useDisputes() {
     try {
       const updated = await action();
       setDisputes((prev) => prev.map((d) => d.idDisputa === id ? updated : d));
+      return true;
     } catch (err) {
       setActionError(getApiErrorMessage(err, 'Não foi possível realizar a ação.'));
+      return false;
     } finally {
       setActionLoadingId(null);
     }
@@ -61,11 +63,11 @@ export function useAdminDisputes() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<DisputeStatus | undefined>(undefined);
 
-  const fetchDisputes = useCallback(async (status?: DisputeStatus) => {
+  const fetchDisputes = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await disputeService.listAll(status);
+      const data = await disputeService.listAll();
       const sorted = [...data].sort(
         (a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime()
       );
@@ -77,7 +79,7 @@ export function useAdminDisputes() {
     }
   }, []);
 
-  useEffect(() => { void fetchDisputes(statusFilter); }, [fetchDisputes, statusFilter]);
+  useEffect(() => { void fetchDisputes(); }, [fetchDisputes]);
 
   async function judge(id: string, aprovado: boolean, justificativa?: string) {
     setActionLoadingId(id);
@@ -85,15 +87,18 @@ export function useAdminDisputes() {
     try {
       const updated = await disputeService.judge(id, aprovado, justificativa);
       setDisputes((prev) => prev.map((d) => d.idDisputa === id ? updated : d));
+      return true;
     } catch (err) {
       setActionError(getApiErrorMessage(err, 'Não foi possível julgar a disputa.'));
+      return false;
     } finally {
       setActionLoadingId(null);
     }
   }
 
   return {
-    disputes,
+    disputes: statusFilter ? disputes.filter((dispute) => dispute.status === statusFilter) : disputes,
+    pendingCount: disputes.filter((dispute) => dispute.status === 'ABERTA' || dispute.status === 'CONTESTADA').length,
     isLoading,
     error,
     actionLoadingId,
@@ -101,6 +106,6 @@ export function useAdminDisputes() {
     statusFilter,
     setStatusFilter,
     judge,
-    refetch: () => fetchDisputes(statusFilter),
+    refetch: fetchDisputes,
   };
 }

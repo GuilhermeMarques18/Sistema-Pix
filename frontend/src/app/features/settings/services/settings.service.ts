@@ -16,7 +16,7 @@ export const settingsService = {
     return { transactionLimit: data.transactionLimit, pixLimit: data.pixLimit };
   },
 
-  /** PATCH /api/users/me — RF25: canal preferencial de notificação (e-mail ou SMS) */
+  /** PATCH /api/users/me — ativa notificações por e-mail */
   async updateNotificationChannel(channel: NotificationChannel): Promise<void> {
     await api.patch('/api/users/me', { notificationType: channel });
   },

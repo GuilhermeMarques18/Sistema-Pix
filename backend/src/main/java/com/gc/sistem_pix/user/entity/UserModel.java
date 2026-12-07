@@ -26,6 +26,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -57,6 +58,15 @@ public class UserModel implements UserDetails {
     @NotBlank
     @Column(name = "senha", nullable = false, length = 255)
     private String password;
+
+    @Column(name = "credentials_version", nullable = false)
+    private int credentialsVersion;
+
+    @Column(name = "password_reset_digest", length = 64)
+    private String passwordResetDigest;
+
+    @Column(name = "password_reset_expires_at")
+    private Instant passwordResetExpiresAt;
 
     @NotBlank
     @Pattern(regexp = "\\+?[0-9]{10,13}", message = "Telefone inválido")

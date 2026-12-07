@@ -13,7 +13,10 @@ public record PixExtractItemResponse(
         BigDecimal valor,
         String descricao,
         UUID contaContraparteId,
-        PixLocationResponse location) {
+        PixLocationResponse location,
+        String nomeContraparte,
+        boolean transacaoEstornada,
+        boolean estorno) {
     public PixExtractItemResponse(
             UUID idTransacao,
             LocalDateTime dataHora,
@@ -21,6 +24,6 @@ public record PixExtractItemResponse(
             BigDecimal valor,
             String descricao,
             UUID contaContraparteId) {
-        this(idTransacao, dataHora, tipo, valor, descricao, contaContraparteId, null);
+        this(idTransacao, dataHora, tipo, valor, descricao, contaContraparteId, null, null, false, false);
     }
 }

@@ -1,6 +1,7 @@
 package com.gc.sistem_pix.auth.service;
 
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -28,7 +29,7 @@ public class TokenService {
     private long expirationHours;
 
     private SecretKey signingKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes());
+        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateToken(UserModel user) {
@@ -39,16 +40,18 @@ public class TokenService {
                 .issuer("sistem-pix-api")
                 .subject(user.getEmail())
                 .claim("id", user.getId().toString())
+                .claim("credentialsVersion", user.getCredentialsVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiration.atZone(ZoneOffset.UTC).toInstant()))
                 .signWith(signingKey())
                 .compact();
     }
 
-    public UUID validateTokenAndGetUserId(String token) {
+    public TokenIdentity validateToken(String token) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(signingKey())
+                    .requireIssuer("sistem-pix-api")
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -58,9 +61,12 @@ public class TokenService {
                 return null;
             }
 
-            return UUID.fromString(userId);
+            Integer version = claims.get("credentialsVersion", Integer.class);
+            return new TokenIdentity(UUID.fromString(userId), version == null ? 0 : version);
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
     }
+
+    public record TokenIdentity(UUID userId, int credentialsVersion) {}
 }

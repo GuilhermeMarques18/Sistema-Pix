@@ -1,67 +1,66 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { extratoService } from '../services/extrato.service';
-import type { PixExtractItemResponse, AccountSummary, PeriodFilter } from '../types/extrato.types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getApiErrorMessage } from '@/app/shared/lib/apiError';
+import { extratoService } from '../services/extrato.service';
+import type { AccountSummary, PeriodFilter, PixExtractItemResponse, TransactionDirection } from '../types/extrato.types';
 
-interface UseExtratoReturn {
-  transactions: PixExtractItemResponse[];
-  filteredTransactions: PixExtractItemResponse[];
-  account: AccountSummary | null;
-  isLoading: boolean;
-  error: string | null;
-  period: PeriodFilter;
-  setPeriod: (period: PeriodFilter) => void; // eslint-disable-line no-unused-vars
-  reload: () => Promise<void>;
-}
+const defaultDates = { from: '', until: '' };
 
-export function useExtrato(): UseExtratoReturn {
+export function useExtrato() {
   const [transactions, setTransactions] = useState<PixExtractItemResponse[]>([]);
   const [account, setAccount] = useState<AccountSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState<PeriodFilter>('30');
+  const [dates, setDates] = useState(defaultDates);
+  const [direction, setDirection] = useState<TransactionDirection>('all');
+  const version = useRef(0);
+  const { from, until } = dates;
 
-  const fetchData = useCallback(async (currentPeriod: PeriodFilter) => {
+  const reload = useCallback(async () => {
+    const request = ++version.current;
+    if (period === 'custom' && from && until && from > until) {
+      setError('A data inicial deve ser anterior ou igual à data final.');
+      setIsLoading(false);
+      return;
+    }
+
     setError(null);
     setIsLoading(true);
-
     try {
-      const [txList, accountData] = await Promise.all([
-        extratoService.getMyTransactions(currentPeriod),
+      const [items, accountData] = await Promise.all([
+        extratoService.getMyTransactions(period, from, until),
         extratoService.getMyAccount(),
       ]);
-
-      const sorted = [...txList].sort(
-        (a, b) => new Date(b.dataHora).getTime() - new Date(a.dataHora).getTime(),
-      );
-
-      setTransactions(sorted);
+      if (request !== version.current) return;
+      setTransactions(items);
       setAccount(accountData);
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Não foi possível carregar o extrato. Tente novamente.'));
+      if (request === version.current) setError(getApiErrorMessage(err, 'Não foi possível carregar o extrato.'));
     } finally {
-      setIsLoading(false);
+      if (request === version.current) setIsLoading(false);
     }
-  }, []);
+  }, [period, from, until]);
 
   useEffect(() => {
-    void fetchData(period);
-  }, [fetchData, period]);
+    void reload();
+    return () => { version.current += 1; };
+  }, [reload]);
 
-  function handleSetPeriod(newPeriod: PeriodFilter) {
-    setPeriod(newPeriod);
+  function selectPeriod(next: PeriodFilter) {
+    setPeriod(next);
+    setDates(defaultDates);
+  }
+
+  function selectDate(field: keyof typeof defaultDates, date: string) {
+    setPeriod('custom');
+    setDates((current) => ({ ...current, [field]: date }));
   }
 
   return {
-    transactions,
-    filteredTransactions: transactions, // já filtrado pelo backend
-    account,
-    isLoading,
-    error,
-    period,
-    setPeriod: handleSetPeriod,
-    reload: () => fetchData(period),
+    filteredTransactions: direction === 'all' ? transactions : transactions.filter((transaction) => transaction.tipo === direction),
+    account, isLoading, error, period, from, until, direction,
+    setPeriod: selectPeriod, setDirection, selectDate, reload,
   };
 }

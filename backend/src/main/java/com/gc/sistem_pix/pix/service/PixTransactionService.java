@@ -4,9 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.HexFormat;
+import java.util.stream.Collectors;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -20,6 +24,8 @@ import com.gc.sistem_pix.account.enums.AccountStatus;
 import com.gc.sistem_pix.account.exception.AccountBlockedException;
 import com.gc.sistem_pix.account.repository.AccountRepository;
 import com.gc.sistem_pix.activity.service.UserActivityEventService;
+import com.gc.sistem_pix.dispute.entity.DisputeModel;
+import com.gc.sistem_pix.dispute.repository.DisputeRepository;
 import com.gc.sistem_pix.pix.dto.*;
 import com.gc.sistem_pix.pix.entity.PixKey;
 import com.gc.sistem_pix.pix.entity.PixLocationData;
@@ -45,6 +51,7 @@ public class PixTransactionService {
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher events;
     private final UserActivityEventService activityEvents;
+    private final DisputeRepository disputes;
 
     @Transactional(noRollbackFor = PixLimitExceededException.class)
     public PixTransactionResponse create(PixTransactionRequest request, UserModel authenticatedUser) {
@@ -144,7 +151,17 @@ public class PixTransactionService {
         UUID accountId = accountRepository.findAccountIdByUserId(user.getId()).orElse(null);
         boolean participant = transaction.getContaOrigemId().equals(accountId) || transaction.getContaDestinoId().equals(accountId);
         if (!participant && user.getRole() != UserRole.ADMIN && user.getRole() != UserRole.OWNER) throw new AccessDeniedException("Transação de terceiros");
-        return toResponse(transaction);
+        UUID disputeId = transaction.getDisputaEstornoId();
+        if (disputeId == null) {
+            disputeId = disputes.findByTransacaoIdTransacao(id).map(DisputeModel::getIdDisputa).orElse(null);
+        }
+        boolean canOpenDispute = transaction.getContaOrigemId().equals(accountId)
+                && disputeId == null && !transaction.isTransacaoEstornada()
+                && !LocalDateTime.now().isAfter(transaction.disputeDeadline());
+        Set<UUID> missingNames = new HashSet<>();
+        if (isMissingName(transaction.getNomeRemetente())) missingNames.add(transaction.getContaOrigemId());
+        if (isMissingName(transaction.getNomeDestinatario())) missingNames.add(transaction.getContaDestinoId());
+        return toResponse(transaction, accountNames(missingNames), disputeId, canOpenDispute);
     }
 
     @Transactional(readOnly = true)
@@ -215,6 +232,11 @@ public class PixTransactionService {
     }
 
     private PixTransactionResponse toResponse(PixTransaction transaction) {
+        return toResponse(transaction, Map.of(), transaction.getDisputaEstornoId(), false);
+    }
+
+    private PixTransactionResponse toResponse(PixTransaction transaction, Map<UUID, String> names,
+                                              UUID disputeId, boolean canOpenDispute) {
         return new PixTransactionResponse(
                 transaction.getIdTransacao(),
                 transaction.getContaOrigemId(),
@@ -224,10 +246,14 @@ public class PixTransactionService {
                 transaction.getDataHora(),
                 transaction.getChavePix(),
                 transaction.getTipoChave(),
-                transaction.getNomeRemetente(),
-                transaction.getNomeDestinatario(),
+                resolveName(transaction.getNomeRemetente(), transaction.getContaOrigemId(), names),
+                resolveName(transaction.getNomeDestinatario(), transaction.getContaDestinoId(), names),
                 transaction.getDocumentoDestinatarioMascarado(),
-                transaction.getLocation() == null ? null : transaction.getLocation().toResponse());
+                transaction.getLocation() == null ? null : transaction.getLocation().toResponse(),
+                transaction.isTransacaoEstornada(),
+                transaction.getDisputaEstornoId() != null,
+                disputeId,
+                canOpenDispute);
     }
 
     @Transactional(readOnly = true)
@@ -249,9 +275,17 @@ public class PixTransactionService {
 
         List<PixTransaction> transacoes = pixTransactionRepository
                 .findAllByContaIdAndPeriodo(account.getId(), inicio, fim);
+        Set<UUID> missingNames = new HashSet<>();
+        for (PixTransaction transaction : transacoes) {
+            boolean outgoing = transaction.getContaOrigemId().equals(account.getId());
+            if (isMissingName(outgoing ? transaction.getNomeDestinatario() : transaction.getNomeRemetente())) {
+                missingNames.add(outgoing ? transaction.getContaDestinoId() : transaction.getContaOrigemId());
+            }
+        }
+        Map<UUID, String> names = accountNames(missingNames);
 
         List<PixExtractItemResponse> itens = transacoes.stream()
-                .map(transacao -> toExtractItem(transacao, account.getId()))
+                .map(transacao -> toExtractItem(transacao, account.getId(), names))
                 .toList();
 
         BigDecimal totalEntradas = somarPorTipo(itens, TipoOperacaoPix.ENTRADA);
@@ -270,7 +304,7 @@ public class PixTransactionService {
         return LocalDateTime.of(referencia, LocalTime.MAX);
     }
 
-    private PixExtractItemResponse toExtractItem(PixTransaction transacao, UUID contaId) {
+    private PixExtractItemResponse toExtractItem(PixTransaction transacao, UUID contaId, Map<UUID, String> names) {
         boolean isOrigem = transacao.getContaOrigemId().equals(contaId);
         TipoOperacaoPix tipo = isOrigem ? TipoOperacaoPix.SAIDA : TipoOperacaoPix.ENTRADA;
         UUID contraparte = isOrigem ? transacao.getContaDestinoId() : transacao.getContaOrigemId();
@@ -282,7 +316,24 @@ public class PixTransactionService {
                 transacao.getValor(),
                 transacao.getDescricao(),
                 contraparte,
-                transacao.getLocation() == null ? null : transacao.getLocation().toResponse());
+                transacao.getLocation() == null ? null : transacao.getLocation().toResponse(),
+                resolveName(isOrigem ? transacao.getNomeDestinatario() : transacao.getNomeRemetente(), contraparte, names),
+                transacao.isTransacaoEstornada(),
+                transacao.getDisputaEstornoId() != null);
+    }
+
+    private Map<UUID, String> accountNames(Set<UUID> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return accountRepository.findAccountNames(ids).stream()
+                .collect(Collectors.toMap(AccountRepository.AccountName::getAccountId, AccountRepository.AccountName::getName));
+    }
+
+    private boolean isMissingName(String name) {
+        return name == null || name.isBlank();
+    }
+
+    private String resolveName(String snapshot, UUID accountId, Map<UUID, String> names) {
+        return isMissingName(snapshot) && accountId != null ? names.get(accountId) : snapshot;
     }
 
     private BigDecimal somarPorTipo(List<PixExtractItemResponse> itens, TipoOperacaoPix tipo) {

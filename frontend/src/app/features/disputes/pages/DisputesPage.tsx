@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useSession } from '@/app/core/auth/SessionProvider';
 import { ArrowsClockwise, WarningCircle, CheckCircle, XCircle, Clock, ChatsCircle } from '@phosphor-icons/react';
 import { PageHeader } from '@/app/shared/components/ui/page-header';
 import { Button } from '@/app/shared/components/ui/button';
@@ -31,7 +33,7 @@ interface DisputeCardProps {
   isActionLoading: boolean;
   onCancel: () => void;
   onAccept: () => void;
-  onContest: (justificativa: string) => void;
+  onContest: (justificativa: string) => Promise<boolean>; // eslint-disable-line no-unused-vars
 }
 
 function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, onContest }: DisputeCardProps) {
@@ -40,6 +42,7 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
   const status = STATUS_CONFIG[dispute.status];
   const isEmissor = dispute.contaSolicitanteId === accountId;
   const isRecebedor = dispute.contaDestinoId === accountId;
+  const canResolve = dispute.status === 'ABERTA' || dispute.status === 'CONTESTADA';
 
   return (
     <div className="rounded-xl bg-bg-input p-4 flex flex-col gap-3">
@@ -55,6 +58,8 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
           {status.icon}{status.label}
         </span>
       </div>
+
+      <Link to={`/extrato/${dispute.idTransacao}`} className="w-fit text-xs text-brand-element hover:underline">Ver transação</Link>
 
       {/* Motivo */}
       <div className="rounded-lg bg-bg px-3 py-2">
@@ -77,7 +82,7 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
       )}
 
       {/* Ações */}
-      {dispute.status === 'ABERTA' && isEmissor && (
+      {canResolve && isEmissor && (
         <Button
           size="sm"
           variant="outline"
@@ -89,18 +94,18 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
         </Button>
       )}
 
-      {dispute.status === 'ABERTA' && isRecebedor && !showContest && (
+      {canResolve && isRecebedor && !showContest && (
         <div className="flex gap-2">
           <Button size="sm" disabled={isActionLoading} onClick={onAccept} className="flex-1">
             {isActionLoading ? 'Aceitando...' : 'Aceitar estorno'}
           </Button>
-          <Button size="sm" variant="outline" disabled={isActionLoading} onClick={() => setShowContest(true)} className="flex-1">
+          {dispute.status === 'ABERTA' && <Button size="sm" variant="outline" disabled={isActionLoading} onClick={() => setShowContest(true)} className="flex-1">
             Contestar
-          </Button>
+          </Button>}
         </div>
       )}
 
-      {showContest && (
+      {showContest && isRecebedor && dispute.status === 'ABERTA' && (
         <div className="flex flex-col gap-2">
           <textarea
             value={justificativa}
@@ -115,7 +120,9 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
             <Button
               size="sm"
               disabled={isActionLoading || justificativa.trim().length < 5}
-              onClick={() => { onContest(justificativa); setShowContest(false); }}
+              onClick={async () => {
+                if (await onContest(justificativa.trim())) setShowContest(false);
+              }}
               className="flex-1"
             >
               {isActionLoading ? 'Enviando...' : 'Enviar contestação'}
@@ -132,9 +139,7 @@ function DisputeCard({ dispute, accountId, isActionLoading, onCancel, onAccept, 
 
 export function DisputesPage() {
   const { disputes, isLoading, error, actionLoadingId, actionError, cancel, accept, contest, refetch } = useDisputes();
-
-  // Pegar o ID da conta do usuário a partir da primeira disputa
-  const accountId = disputes[0]?.contaSolicitanteId ?? '';
+  const { account, reload } = useSession();
 
   return (
     <div className="pb-6">
@@ -177,11 +182,11 @@ export function DisputesPage() {
           <DisputeCard
             key={dispute.idDisputa}
             dispute={dispute}
-            accountId={accountId}
+            accountId={account?.id ?? ''}
             isActionLoading={actionLoadingId === dispute.idDisputa}
-            onCancel={() => void cancel(dispute.idDisputa)}
-            onAccept={() => void accept(dispute.idDisputa)}
-            onContest={(justificativa) => void contest(dispute.idDisputa, justificativa)}
+            onCancel={async () => { if (await cancel(dispute.idDisputa)) await reload(); }}
+            onAccept={async () => { if (await accept(dispute.idDisputa)) await reload(); }}
+            onContest={(justificativa) => contest(dispute.idDisputa, justificativa)}
           />
         ))}
       </div>
